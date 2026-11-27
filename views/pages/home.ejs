@@ -78,7 +78,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 <!-- OPPORTUNITIES & MODELS -->
 <section class="section bg-cream" id="business-models">
   <div class="container">
-    <div class="explore-switch reveal"><a href="#business-models" class="on"><span>01</span> Franchise Business Model</a><a href="#business-categories"><span>02</span> Franchise Business Categories</a></div>
+    <div class="explore-switch reveal"><a href="#business-models" class="on"><span>01</span> <i class="lg">Franchise </i>Business Model</a><a href="#business-categories"><span>02</span> <i class="lg">Franchise </i>Business Categories</a></div>
     <div class="section-head center reveal"><span class="eyebrow">01 · Franchise Business Model</span><h2>Choose Your <span class="text-gold">Business Model</span></h2><p>How do you want to own the business? Pick an opportunity type, then the ownership & operation model that suits your budget and involvement.</p></div>
     <div class="opps stagger">
       <a href="/franchises" class="opp"><span class="count"><%= opp.unit %> brands</span><div class="oi">🏪</div><h3>Unit Franchise</h3><p>Open a single outlet of a proven brand in your city.</p><span class="more" style="font-weight:800;color:var(--navy)">Explore →</span></a>
@@ -96,7 +96,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 <!-- CATEGORIES -->
 <section class="section" id="business-categories">
   <div class="container">
-    <div class="explore-switch reveal"><a href="#business-models"><span>01</span> Franchise Business Model</a><a href="#business-categories" class="on"><span>02</span> Franchise Business Categories</a></div>
+    <div class="explore-switch reveal"><a href="#business-models"><span>01</span> <i class="lg">Franchise </i>Business Model</a><a href="#business-categories" class="on"><span>02</span> <i class="lg">Franchise </i>Business Categories</a></div>
     <div class="section-head center reveal"><span class="eyebrow">02 · Franchise Business Categories</span><h2>Choose Your <span class="text-gold">Industry</span></h2><p>Explore franchise brands by business category — from food & beverage to education, retail, beauty and more.</p></div>
     <div class="cat-show stagger">
       <% catCounts.forEach(c => { %>
@@ -138,8 +138,8 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
       <div class="refer-card reveal d2">
         <div class="calc" data-refcalc>
           <h3>Earnings Calculator</h3>
-          <div class="row"><label>Closed deals per month <b data-r="n"></b></label><input type="range" name="ref_n" min="1" max="10" value="2"></div>
-          <div class="row"><label>Avg. franchise fee <b data-r="fee"></b></label><input type="range" name="ref_fee" min="1" max="20" value="3"></div>
+          <div class="row"><label>Closed deals per month <b data-r="n"></b></label><input type="range" aria-label="ref_n" name="ref_n" min="1" max="10" value="2"></div>
+          <div class="row"><label>Avg. franchise fee <b data-r="fee"></b></label><input type="range" aria-label="ref_fee" name="ref_fee" min="1" max="20" value="3"></div>
           <div class="calc-out"><small>You could earn up to</small><b data-r="out">₹0</b><small>per year*</small></div>
           <p class="calc-note">*Illustration at up to 5% of franchise fee on closed deals. Actual commission depends on the brand and deal.</p>
         </div>
@@ -168,7 +168,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
       <div><span class="eyebrow">Hand-picked</span><h2>Featured Franchise Brands</h2><p>Verified brands with strong ratings, proven success rates and consistent outlet growth.</p></div>
       <a href="/franchises" class="btn btn-navy">View all brands →</a>
     </div>
-    <div class="cards">
+    <div class="cards scroll-m">
       <% featured.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %>
     </div>
   </div>
@@ -286,9 +286,9 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
     </div>
     <div class="emi reveal d2" data-emi>
       <h3 style="margin-bottom:18px">EMI Calculator</h3>
-      <div class="row"><label>Loan amount <b data-o="amount"></b></label><input type="range" name="emi_amount" min="1" max="50" value="10"></div>
-      <div class="row"><label>Interest rate <b data-o="rate"></b></label><input type="range" name="emi_rate" min="8" max="20" step="0.5" value="11"></div>
-      <div class="row"><label>Tenure <b data-o="years"></b></label><input type="range" name="emi_years" min="1" max="7" value="5"></div>
+      <div class="row"><label>Loan amount <b data-o="amount"></b></label><input type="range" aria-label="emi_amount" name="emi_amount" min="1" max="50" value="10"></div>
+      <div class="row"><label>Interest rate <b data-o="rate"></b></label><input type="range" aria-label="emi_rate" name="emi_rate" min="8" max="20" step="0.5" value="11"></div>
+      <div class="row"><label>Tenure <b data-o="years"></b></label><input type="range" aria-label="emi_years" name="emi_years" min="1" max="7" value="5"></div>
       <div class="emi-out"><div><small>Monthly EMI</small><b data-o="emi"></b></div><div><small>Interest</small><b data-o="interest"></b></div><div><small>Total</small><b data-o="total"></b></div></div>
       <button class="btn btn-navy btn-block" data-enquire data-type="loan" data-title="Franchise Loan Enquiry">Get Loan Offer</button>
     </div>
@@ -343,7 +343,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 <section class="section bg-cream">
   <div class="container">
     <div class="section-head center reveal"><span class="eyebrow">Success stories</span><h2>What Our Community Says</h2></div>
-    <div class="testi stagger">
+    <div class="testi scroll-m stagger">
       <% testimonials.forEach(t => { %>
       <div class="tcard"><div class="rating" style="margin:0"><%- H.stars(t.rating) %></div><p><%= t.quote %></p>
         <div class="who"><div class="av"><% if (t.photo) { %><img src="<%= t.photo %>" alt="<%= t.name %>"><% } else { %><%= t.name.split(' ').map(w=>w[0]).join('').slice(0,2) %><% } %></div><div><b><%= t.name %></b><small><%= t.role %><%= t.city ? ', ' + t.city : '' %></small></div></div></div>
@@ -388,7 +388,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 <section class="section bg-cream">
   <div class="container">
     <div class="section-head reveal"><div><span class="eyebrow">Latest insights</span><h2>Franchise Guides & News</h2></div><a href="/blog" class="btn btn-outline">View all</a></div>
-    <div class="cards stagger">
+    <div class="cards scroll-m stagger">
       <% posts.forEach(p => { %><a href="/blog/<%= p.slug %>" class="post-card"><div class="pc-img"><% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy"><% } else { %><span><%= p.title %></span><% } %></div><div class="pc-body"><small class="muted"><%= new Date(p.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></small><h3><%= p.title %></h3><p><%= p.excerpt %></p></div></a><% }) %>
     </div>
   </div>

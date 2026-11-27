@@ -9,6 +9,7 @@
 </section>
 <section class="section" style="padding-top:50px">
   <div class="container list-layout">
+    <button type="button" class="btn btn-navy btn-block filter-toggle" onclick="document.getElementById('filterForm').classList.toggle('open');this.classList.toggle('on')">🔍 Filter brands <%= [query.q,query.category,query.investment,query.state,query.model,query.type].filter(Boolean).length ? '(' + [query.q,query.category,query.investment,query.state,query.model,query.type].filter(Boolean).length + ' active)' : '' %></button>
     <form class="filters" method="get" action="/franchises" id="filterForm">
       <h4>Search</h4><div class="field"><input name="q" value="<%= query.q || '' %>" placeholder="Brand or keyword"></div>
       <h4>Category</h4><div class="field"><select name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>" <%= query.category===c.slug?'selected':'' %>><%= c.name %></option><% }) %></select></div>

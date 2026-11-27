@@ -244,6 +244,8 @@ router.get('/page/:slug', (req, res, next) => {
 });
 router.get('/thank-you', (req, res) => res.render('pages/thanks', { type: req.query.type || 'contact', meta: meta('Thank You | ' + res.locals.s.site_name, '', { noindex: true }) }));
 
+router.get('/favicon.ico', (req, res) => res.redirect(301, H.settings().favicon || '/img/favicon.png'));
+
 // ---------- SEO ----------
 router.get('/robots.txt', (req, res) => {
   const s = res.locals.s; res.type('text/plain').send((s.robots_txt || 'User-agent: *\nAllow: /\n') + `\nSitemap: ${(s.site_url || '').replace(/\/$/, '')}/sitemap.xml\n`);

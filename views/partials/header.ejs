@@ -1,9 +1,9 @@
 <%- include('head') %>
-<body class="loading">
+<body>
 <% if (s.gtm_id) { %><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<%= s.gtm_id %>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><% } %>
 <%- s.custom_body_code || '' %>
 <div id="preloader" aria-hidden="true">
-  <script>try{if(sessionStorage.getItem('fd_seen')){document.getElementById('preloader').classList.add('skip');document.body.classList.remove('loading');document.documentElement.style.setProperty('--hd','0s')}else{document.documentElement.style.setProperty('--hd','1.9s')}}catch(e){}</script>
+  <script>try{if(sessionStorage.getItem('fd_seen')){document.getElementById('preloader').classList.add('skip');document.body.classList.remove('loading');document.documentElement.style.setProperty('--hd','0s')}else{document.documentElement.style.setProperty('--hd','1.3s')}}catch(e){}</script>
   <div class="pl-inner">
     <img class="pl-mark" src="/img/logo-mark.png" alt="">
     <img class="pl-word" src="/img/logo-word.png" alt="">

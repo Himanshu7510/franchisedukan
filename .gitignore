@@ -4,3 +4,4 @@ data/.session-secret
 public/uploads/*
 !public/uploads/.gitkeep
 .env
+public/videos/mascot.webm

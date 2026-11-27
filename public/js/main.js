@@ -8,11 +8,11 @@
   const start = performance.now();
   function hidePreloader() {
     if (!pl || pl.classList.contains('skip')) { document.body.classList.remove('loading'); return; }
-    const wait = Math.max(0, 1900 - (performance.now() - start));
+    const wait = Math.max(0, 1300 - (performance.now() - start));
     setTimeout(() => { pl.classList.add('done'); document.body.classList.remove('loading'); try { sessionStorage.setItem('fd_seen', '1'); } catch (e) {} setTimeout(() => pl.remove(), 1100); }, wait);
   }
   if (document.readyState === 'complete') hidePreloader(); else window.addEventListener('load', hidePreloader);
-  setTimeout(hidePreloader, 4500); // safety
+  setTimeout(hidePreloader, 3000); // safety
 
   // ---------- Header ----------
   const header = $('#siteHeader'), toTop = $('#toTop');
@@ -20,8 +20,22 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   toTop && toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
   const burger = $('#burger');
-  burger && burger.addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  burger && burger.addEventListener('click', () => {
+    const top = Math.max(0, header.getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty('--menu-top', top + 'px');
+    document.body.classList.toggle('menu-open');
+  });
+  $$('.menu a[href^="/"]').forEach(a => a.addEventListener('click', () => { const li = a.parentElement; if (li && li.parentElement && li.parentElement.classList.contains('menu') && $('.dropdown', li)) return; document.body.classList.remove('menu-open'); }));
   $$('.menu > li').forEach(li => { const dd = $('.dropdown', li); if (dd) li.firstElementChild.addEventListener('click', e => { if (innerWidth <= 1080) { e.preventDefault(); li.classList.toggle('open'); } }); });
+
+  // ---------- Accessibility: connect every form label to its field ----------
+  let fid = 0;
+  $$('.field').forEach(f => {
+    const l = $(':scope > label', f), i = $('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea', f);
+    if (l && i && !l.htmlFor) { if (!i.id) i.id = 'f' + (++fid); l.htmlFor = i.id; }
+  });
+  $$('input[placeholder]:not([id]):not([aria-label])').forEach(i => i.setAttribute('aria-label', i.placeholder));
+  $$('.toolbar select:not([aria-label]),.newsletter input').forEach(i => i.setAttribute('aria-label', i.getAttribute('aria-label') || i.name || 'Select'));
 
   // ---------- Reveal on scroll ----------
   const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
@@ -164,19 +178,21 @@
     [n, f].forEach(i => i.addEventListener('input', calc)); calc();
   });
 
-  // ---------- Animated guide video ----------
-  // Transparent WebM (VP9 alpha) is not supported by Safari/iOS, so show the still image there.
+  // ---------- Animated guide video (lazy: only loads on tablet/desktop when visible) ----------
   const isSafari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  const saveData = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
   $$('.mv').forEach(box => {
     const v = $('video', box); if (!v) return;
-    const fallback = () => { box.classList.add('no-video'); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} };
-    if (isSafari || !v.canPlayType('video/webm; codecs="vp9"')) return fallback();
-    if (v.error || v.networkState === 3) return fallback();
-    v.addEventListener('error', fallback);
-    const src = v.querySelector('source'); if (src) src.addEventListener('error', fallback);
-    v.play && v.play().catch(() => {});
-    // pause when off-screen to save battery
-    new IntersectionObserver(es => es.forEach(en => { if (box.classList.contains('no-video')) return; en.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(box);
+    const off = () => box.classList.add('no-video');
+    if (isSafari || saveData || !v.canPlayType('video/webm; codecs="vp9"')) return off();
+    v.addEventListener('error', off);
+    new IntersectionObserver(es => es.forEach(en => {
+      if (box.classList.contains('no-video')) return;
+      if (en.isIntersecting && box.offsetWidth > 0) {
+        if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; }
+        v.play().catch(() => {});
+      } else if (v.src) v.pause();
+    }), { rootMargin: '200px' }).observe(box);
   });
 
   // ---------- Thank you page conversion ----------

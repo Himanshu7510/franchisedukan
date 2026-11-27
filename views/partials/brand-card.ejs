@@ -1,7 +1,7 @@
 <%
   const palettes = [['#0F2B56','#1d4a8d'],['#D4961A','#f2b53a'],['#0E7C66','#16a085'],['#7C3AED','#a78bfa'],['#B91C1C','#ef4444'],['#0369A1','#38bdf8'],['#9D174D','#ec4899'],['#4D7C0F','#84cc16']];
   const pal = palettes[(b.id || 0) % palettes.length];
-  const initials = (b.name || '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = (b.name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const gp = H.growthPct(b.growth_data);
 %>
 <article class="bcard">

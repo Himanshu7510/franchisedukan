@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "vercel-build": "bash scripts/fetch-assets.sh"
+    "vercel-build": "bash scripts/build.sh"
   },
   "keywords": [],
   "author": "",
@@ -22,5 +22,8 @@
   },
   "engines": {
     "node": "24.x"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

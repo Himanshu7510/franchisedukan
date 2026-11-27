@@ -3,7 +3,7 @@ const base = (s.site_url || '').replace(/\/$/, '');
 const schema = { '@context': 'https://schema.org', '@type': 'Product', name: brand.name + ' Franchise', description: H.strip(brand.description, 300), brand: { '@type': 'Brand', name: brand.name }, category: brand.category, url: base + '/franchise/' + brand.slug,
   offers: { '@type': 'Offer', priceCurrency: 'INR', price: Math.round((brand.investment_min || 0) * 100000), availability: 'https://schema.org/InStock' } };
 if (brand.review_count) { schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: brand.rating, reviewCount: brand.review_count, bestRating: 5 }; schema.review = reviews.slice(0, 5).map(r => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating }, reviewBody: r.comment })); }
-const initials = brand.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const initials = brand.name.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const gp = H.growthPct(brand.growth_data);
 // growth chart geometry
 const W = 640, Hh = 240, pad = 34; const maxV = Math.max(1, ...growth.map(g => g.value)); const bw = growth.length ? (W - pad * 2) / growth.length : 0;
@@ -20,6 +20,7 @@ const W = 640, Hh = 240, pad = 34; const maxV = Math.max(1, ...growth.map(g => g
         <h1><%= brand.name %> Franchise</h1>
         <p style="color:#c9d4e6;margin:6px 0"><%= brand.tagline %></p>
         <div class="rating"><%- H.stars(brand.rating) %> <%= brand.rating || 'New' %> <small style="color:#c9d4e6">(<%= brand.review_count %> reviews) · <%= enquiries + brand.views %> people viewed</small></div>
+        <div class="bd-cta"><a href="#enquire" class="btn btn-gold btn-sm m-only">Enquire Now</a><a href="https://wa.me/<%= s.whatsapp_number %>?text=<%= encodeURIComponent('Hi, I am interested in ' + brand.name + ' franchise.') %>" target="_blank" rel="noopener" class="btn btn-wa btn-sm" data-wa>WhatsApp</a><button class="btn btn-ghost btn-sm" data-enquire data-type="better_offer" data-brand="<%= brand.id %>" data-title="Get a better offer on <%= brand.name %>">🏷️ Better Offer</button></div>
       </div>
     </div>
   </div>

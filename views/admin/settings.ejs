@@ -9,7 +9,7 @@
     <li><b>WhatsApp:</b> create a WhatsApp Business app at <i>developers.facebook.com</i> → WhatsApp → API Setup. Copy the <i>Phone number ID</i> and create a <i>permanent System User token</i>. Create a utility message template with 5 variables and enter its name below.</li>
     <li>Save, then use the test buttons to confirm.</li>
   </ol>
-  <div style="display:flex;gap:8px;margin-top:12px"><form method="post" action="/admin/settings-test/email"><button class="btn">✉ Send test email</button></form><form method="post" action="/admin/settings-test/whatsapp"><button class="btn btn-wa">💬 Send test WhatsApp</button></form></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><form method="post" action="/admin/settings-test/email"><button class="btn">✉ Send test email</button></form><form method="post" action="/admin/settings-test/whatsapp"><button class="btn btn-wa">💬 Send test WhatsApp</button></form></div>
 </div>
 <% } %>
 <% if (group === 'tracking') { %>

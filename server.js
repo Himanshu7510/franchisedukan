@@ -50,6 +50,14 @@ app.use((req, res, next) => {
 // Old URLs from previous site (/en, /en/...) → new
 app.get(['/en', '/en/*splat'], (req, res) => res.redirect(301, req.path.replace(/^\/en/, '') || '/'));
 
+// Let Vercel's CDN cache public pages briefly (never admin pages, never pages with a personal message)
+app.use((req, res, next) => {
+  if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/admin') && !req.path.startsWith('/thank-you') && !res.locals.flash && !req.session.admin) {
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600');
+  } else res.set('Cache-Control', 'private, no-store');
+  next();
+});
+
 app.use('/admin', require('./routes/admin'));
 app.use('/', require('./routes/public'));
 

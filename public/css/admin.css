@@ -1,3 +1,10 @@
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 :root{--navy:#0F2B56;--navy-2:#0A1E3D;--gold:#D4961A;--ink:#111827;--muted:#6B7280;--line:#E5E7EB;--bg:#F4F6FA;--green:#16A34A;--red:#DC2626;--blue:#2563EB;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
@@ -87,3 +94,7 @@ tr:hover td{background:#FAFBFF}
 .rte h2{font-size:1.3rem;margin:10px 0}.rte p{margin-bottom:8px}.rte ul{margin-left:20px}
 .burger{display:none}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}.side{position:fixed;left:-260px;width:250px;z-index:20;transition:left .3s}.side.open{left:0}.burger{display:inline-flex}.g4{grid-template-columns:1fr 1fr}.g3,.g2,.g21,.fcols{grid-template-columns:1fr}.content{padding:18px}.top{padding:12px 16px}.dl{grid-template-columns:1fr}}
+.main{min-width:0;overflow-x:hidden}
+.content{max-width:100%}
+.card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.top h1{font-size:1rem}.top .u{display:none}.filters input,.filters select{flex:1 1 140px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.tabs a{white-space:nowrap}.side.open{box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}}

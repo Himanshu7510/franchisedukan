@@ -1,3 +1,10 @@
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 /* FranchiseDukan — public site styles */
 :root{
   --navy:#0F2B56; --navy-2:#0A1E3D; --navy-3:#163A70; --gold:#D4961A; --gold-2:#F2B53A; --gold-soft:#FFF4DC;
@@ -53,10 +60,10 @@ h3{font-size:1.5rem}
 #preloader.done{transform:translateY(-100%)}
 #preloader.skip{display:none}
 .pl-inner{display:flex;flex-direction:column;align-items:center;gap:22px}
-.pl-mark{width:150px;clip-path:inset(0 100% 0 0);animation:plReveal 1s var(--ease) .15s forwards}
-.pl-word{width:280px;opacity:0;transform:translateY(16px);animation:plUp .7s var(--ease) .9s forwards}
+.pl-mark{width:150px;clip-path:inset(0 100% 0 0);animation:plReveal .7s var(--ease) .1s forwards}
+.pl-word{width:280px;opacity:0;transform:translateY(16px);animation:plUp .6s var(--ease) .6s forwards}
 .pl-bar{width:180px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
-.pl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));animation:plBar 1.6s var(--ease) forwards}
+.pl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));animation:plBar 1.2s var(--ease) forwards}
 @keyframes plReveal{to{clip-path:inset(0 0 0 0)}}
 @keyframes plUp{to{opacity:1;transform:none}}
 @keyframes plBar{to{width:100%}}
@@ -746,3 +753,97 @@ footer .socials a{background:rgba(255,255,255,.08);width:38px;height:38px}
 @media (max-width:680px){.cat-show{grid-template-columns:1fr 1fr;gap:12px}.cat-card{padding:18px 16px}.explore-switch a{padding:8px 12px;font-size:.78rem}.ew{grid-template-columns:44px 1fr}.ew strong{grid-column:2;text-align:left}.steps-line{grid-template-columns:1fr}}
 /* Safari/iOS can't play the transparent video: hide the guide there instead of showing a still image */
 .mv.no-video{display:none!important}
+
+/* ---------- QA fixes: no sideways scrolling on mobile ---------- */
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+@media (max-width:1200px){
+  .menu{visibility:hidden;opacity:0;transition:transform .4s var(--ease),opacity .3s,visibility 0s .4s}
+  .menu-open .menu{visibility:visible;opacity:1;transition:transform .4s var(--ease),opacity .3s}
+  .menu-open{overflow:hidden}
+}
+
+/* ---------- QA: compact, aligned mobile layout ---------- */
+.explore-switch i{font-style:normal}
+.scroll-m::-webkit-scrollbar{display:none}
+@media (max-width:680px){
+  .section{padding:56px 0}.section.tight{padding:40px 0}
+  .section-head{margin-bottom:28px}
+  h2{font-size:clamp(1.7rem,7.4vw,2.2rem)}
+  .section-head p{font-size:.92rem}
+  .explore-switch .lg{display:none}
+  .explore-switch a{padding:9px 14px;font-size:.82rem;white-space:nowrap}
+  .services,.opps,.models,.trust-points,.steps,.roles{grid-template-columns:1fr 1fr;gap:12px}
+  .service,.opp{padding:18px 14px}
+  .service h3,.opp h3{font-size:1.08rem;margin-bottom:4px}
+  .service p,.opp p,.model p,.tp p,.step p,.role p{font-size:.78rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .service .ico{width:44px;height:44px;border-radius:12px;margin-bottom:12px}
+  .service .ico svg{width:22px;height:22px}
+  .service .tag{top:10px;right:10px;font-size:.58rem;padding:3px 7px}
+  .service .more,.opp .more{font-size:.76rem;margin-top:8px}
+  .service::before{width:120px;height:120px}
+  .opp .count{position:static;display:inline-block;margin-bottom:10px;font-size:.62rem}
+  .opp .oi{width:44px;height:44px;font-size:1.3rem;border-radius:12px;margin-bottom:10px}
+  .model{padding:14px}.model b{font-size:1rem}.model a{font-size:.72rem}
+  .tp{padding:14px}.tp .ti{width:34px;height:34px;margin-bottom:8px}.tp b{font-size:.9rem}
+  .step{padding:16px 14px}.step::before{font-size:2.2rem;top:6px;right:10px}.step .si{width:38px;height:38px;margin-bottom:10px}.step b{font-size:.92rem}
+  .role{padding:14px}.role b{font-size:.92rem}.role .earn-tag{font-size:.66rem}
+  .tabs{display:flex;width:100%}.tabs button{flex:1;padding:9px 6px;font-size:.8rem}
+  .price-card{padding:26px 20px}.price-card .fee{font-size:1.9rem}
+  .offer .form-card{padding:18px 0 0;border:0}
+  .offer h2{font-size:1.7rem}
+  .scroll-m{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -4%;padding:4px 4% 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .scroll-m>*{flex:0 0 84%;scroll-snap-align:start}
+  .stagger.scroll-m>*{opacity:1;transform:none}
+  .cta h2{font-size:1.7rem}
+  .commission h2{font-size:1.7rem}
+  .page-hero{padding:48px 0 56px}.page-hero h1{font-size:clamp(2rem,9vw,2.6rem)}
+  .bd-hero{padding:36px 0 100px}
+  .panel{padding:20px}.panel h2{font-size:1.45rem}
+  .facts{gap:10px}.fact{padding:12px}.fact b{font-size:1rem}
+  .trust-cards{grid-template-columns:repeat(3,1fr);gap:8px}.ring{width:84px;height:84px}.ring::before{width:64px;height:64px}.ring b{font-size:1.3rem}.tcard2{padding:12px 6px}.tcard2 b{font-size:.78rem}.tcard2 small{display:none}
+  .form-card{padding:22px 18px}
+  .hero h1{font-size:clamp(2.4rem,11vw,3rem)}
+  .hero p.lead{font-size:1rem}
+  .hero-links a{font-size:.74rem;padding:6px 10px}
+  .lb-row{grid-template-columns:30px 1fr 70px}
+  .footer-gap{height:60px}
+}
+@media (max-width:380px){.services,.opps,.roles{grid-template-columns:1fr}}
+.loan-band>*,.trust-grid>*,.refer-grid>*,.bd-layout>*,.list-layout>*,.split>*,.offer>*,.commission>*,.earn>*,.hero .container>*,.foot-grid>*{min-width:0}
+@media (max-width:680px){
+  .emi{padding:22px 18px}.emi-out{gap:6px;padding:12px 8px}.emi-out b{font-size:1.15rem}.emi-out small{font-size:.62rem}
+  .earn-mascot{height:220px}.earn-mascot .mv-earn{height:220px}
+  .checks li{font-size:.9rem}
+}
+/* backdrop-filter on the header makes the fixed mobile menu clip to the header — disable it on small screens */
+@media (max-width:1200px){
+  header.site{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  .menu{height:calc(100vh - 78px);height:calc(100dvh - 78px);padding-bottom:90px}
+}
+@media (max-width:680px){.menu{height:calc(100vh - 68px);height:calc(100dvh - 68px)}}
+.bd-cta{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media (min-width:1081px){.bd-cta .m-only{display:none}}
+.filter-toggle{display:none}
+@media (max-width:1080px){.filter-toggle{display:flex;margin-bottom:14px}.list-layout{gap:0}.filters{display:none;margin-bottom:22px}.filters.open{display:block;animation:fadeUp .3s var(--ease)}}
+
+@media (max-width:767px){.earn-mascot{display:none}.earn{gap:0}}
+.mv-video:not([src]){visibility:hidden}
+
+/* ---------- Performance: cheaper hero effects (no animated blur / full-hero repaints) ---------- */
+.hero-grid-bg{animation:none}
+.orb{filter:none;animation:none;opacity:1!important}
+.orb.o1{background:radial-gradient(circle,rgba(212,150,26,.28),rgba(212,150,26,0) 70%)}
+.orb.o2{background:radial-gradient(circle,rgba(59,130,246,.25),rgba(59,130,246,0) 70%)}
+.com-card{backdrop-filter:none}
+/* ---------- Accessibility: readable gold text on light backgrounds ---------- */
+.eyebrow{color:#9A6A09}
+.text-gold{color:#B07A0E}
+.hero .text-gold,.refer .text-gold,.cta .text-gold,.bg-navy .text-gold,.page-hero .text-gold,.bd-hero .text-gold,.price-card.dark .text-gold{color:var(--gold-2)}
+.hero .eyebrow,.refer .eyebrow,.cta .eyebrow,.bg-navy .eyebrow,.page-hero .eyebrow,.commission .eyebrow{color:var(--gold-2)}
+.cc-go,.model a{color:#9A6A09}
+.muted,.section-head p{color:#4f5a6b}
+/* Skip rendering work for sections that are off-screen until the visitor scrolls near them */
+main>.section:not(:first-child),main>section.section~section{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.badge.gold{background:#B07A0E}
+@media (max-width:1200px){.menu,.menu-open .menu{top:var(--menu-top,78px)!important;inset:auto 0 0 0;height:calc(100dvh - var(--menu-top,78px))!important}}
