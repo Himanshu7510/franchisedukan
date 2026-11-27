@@ -34,7 +34,7 @@
 <% if (s.bing_site_verification) { %><meta name="msvalidate.01" content="<%= s.bing_site_verification %>"><% } %>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=6">
+<link rel="stylesheet" href="/css/style.css?v=7">
 <style>:root{--navy:<%= s.primary_color || '#0F2B56' %>;--gold:<%= s.accent_color || '#D4961A' %>}</style>
 <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: s.site_name, url: base || undefined, logo: base + s.logo, telephone: s.phone, email: s.email, address: { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'IN' }, sameAs: [s.social_instagram, s.social_facebook, s.social_youtube, s.social_linkedin, s.social_x].filter(Boolean) }) %></script>
 <% if (typeof schema !== 'undefined' && schema) { %><script type="application/ld+json"><%- JSON.stringify(schema) %></script><% } %>
