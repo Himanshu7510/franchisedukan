@@ -1,0 +1,18 @@
+<%- include('_top') %>
+<div class="grid g3">
+  <div class="card kpi"><small>Pending</small><b><%= H.money(totals.pending) %></b></div>
+  <div class="card kpi"><small>Approved (to pay)</small><b><%= H.money(totals.approved) %></b></div>
+  <div class="card kpi"><small>Paid</small><b><%= H.money(totals.paid) %></b></div>
+</div>
+<div class="tabs" style="margin-top:18px"><a href="/admin/commissions" class="<%= !query.status?'on':'' %>">All</a><% ['pending','approved','paid'].forEach(s2 => { %><a href="?status=<%= s2 %>" class="<%= query.status===s2?'on':'' %>"><%= s2 %></a><% }) %></div>
+<div class="card" style="padding:0;overflow:hidden"><h3 style="padding:18px 20px 0">Partner commissions (investor & property referrals)</h3>
+<div class="tbl" style="border:0"><table><tr><th>#</th><th>Partner</th><th>Referred lead</th><th>Type</th><th>Location</th><th>Deal status</th><th>Commission</th><th>Payout</th></tr>
+<% rows.forEach(r => { %><tr onclick="location='/admin/leads/<%= r.id %>'" style="cursor:pointer"><td><%= r.id %></td><td><b><%= r.referrer_name || r.name %></b><br><small><%= r.referrer_phone || r.phone %></small></td><td><%= r.referrer_name ? r.name : (r.data && JSON.parse(r.data).owner_name) || '—' %><br><small><%= r.brand_name || '' %></small></td><td><span class="type"><%= H.LEAD_TYPES[r.type] %></span></td><td><%= [r.city, r.state].filter(Boolean).join(', ') %></td><td><span class="pill st-<%= r.status %>"><%= r.status %></span></td><td><b><%= H.inr(r.commission_amount) %></b></td><td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">No referrals yet</td></tr><% } %>
+</table></div></div>
+<div class="card" style="padding:0;overflow:hidden;margin-top:18px"><h3 style="padding:18px 20px 0">Brand success fees (converted franchise deals)</h3>
+<div class="tbl" style="border:0"><table><tr><th>#</th><th>Investor</th><th>Brand</th><th>City</th><th>Success fee</th><th>Status</th></tr>
+<% fees.forEach(r => { %><tr onclick="location='/admin/leads/<%= r.id %>'" style="cursor:pointer"><td><%= r.id %></td><td><%= r.name %></td><td><%= r.brand_name || '—' %></td><td><%= r.city %></td><td><b><%= H.inr(r.commission_amount) %></b></td><td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span></td></tr><% }) %>
+<% if (!fees.length) { %><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Mark a franchise enquiry as <b>converted</b> and enter the success fee to track it here.</td></tr><% } %>
+</table></div></div>
+<%- include('_bottom') %>

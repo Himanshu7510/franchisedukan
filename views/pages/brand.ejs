@@ -1,0 +1,149 @@
+<%
+const base = (s.site_url || '').replace(/\/$/, '');
+const schema = { '@context': 'https://schema.org', '@type': 'Product', name: brand.name + ' Franchise', description: H.strip(brand.description, 300), brand: { '@type': 'Brand', name: brand.name }, category: brand.category, url: base + '/franchise/' + brand.slug,
+  offers: { '@type': 'Offer', priceCurrency: 'INR', price: Math.round((brand.investment_min || 0) * 100000), availability: 'https://schema.org/InStock' } };
+if (brand.review_count) { schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: brand.rating, reviewCount: brand.review_count, bestRating: 5 }; schema.review = reviews.slice(0, 5).map(r => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating }, reviewBody: r.comment })); }
+const initials = brand.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const gp = H.growthPct(brand.growth_data);
+// growth chart geometry
+const W = 640, Hh = 240, pad = 34; const maxV = Math.max(1, ...growth.map(g => g.value)); const bw = growth.length ? (W - pad * 2) / growth.length : 0;
+%>
+<%- include('../partials/header', { schema }) %>
+<section class="bd-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container">
+    <div class="crumbs" style="position:relative"><a href="/">Home</a> / <a href="/franchises">Franchises</a> / <a href="/franchises?category=<%= brand.cat_slug %>"><%= brand.category %></a> / <%= brand.name %></div>
+    <div class="bd-head hero-anim">
+      <div class="bd-logo"><% if (brand.logo) { %><img src="<%= brand.logo %>" alt="<%= brand.name %> logo"><% } else { %><span><%= initials %></span><% } %></div>
+      <div>
+        <div class="badges" style="position:static;margin-bottom:10px"><% if (brand.verified) { %><span class="badge">✔ Verified</span><% } %><% if (brand.featured) { %><span class="badge gold">★ Featured</span><% } %><% if (brand.trending) { %><span class="badge red">🔥 Trending</span><% } %><span class="badge" style="background:rgba(255,255,255,.15);color:#fff"><%= brand.category %></span></div>
+        <h1><%= brand.name %> Franchise</h1>
+        <p style="color:#c9d4e6;margin:6px 0"><%= brand.tagline %></p>
+        <div class="rating"><%- H.stars(brand.rating) %> <%= brand.rating || 'New' %> <small style="color:#c9d4e6">(<%= brand.review_count %> reviews) · <%= enquiries + brand.views %> people viewed</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container bd-layout">
+  <div>
+    <div class="panel reveal">
+      <div class="facts">
+        <div class="fact"><small>Investment</small><b><%= H.lakhs(brand.investment_min) %> – <%= H.lakhs(brand.investment_max) %></b></div>
+        <div class="fact"><small>Franchise fee</small><b><%= brand.franchise_fee ? H.lakhs(brand.franchise_fee) : '—' %></b></div>
+        <div class="fact"><small>Area required</small><b><%= brand.area_min || '—' %>–<%= brand.area_max || '' %> sqft</b></div>
+        <div class="fact"><small>Royalty</small><b><%= brand.royalty || '—' %></b></div>
+        <div class="fact"><small>Payback</small><b><%= brand.roi_months ? brand.roi_months + ' months' : (brand.payback || '—') %></b></div>
+        <div class="fact"><small>Outlets</small><b><%= brand.outlets %></b></div>
+        <div class="fact"><small>Cities</small><b><%= brand.cities %></b></div>
+        <div class="fact"><small>Established</small><b><%= brand.established || '—' %></b></div>
+      </div>
+    </div>
+
+    <div class="panel reveal" id="trust">
+      <h2>Brand Trust Score</h2>
+      <div class="trust-cards">
+        <div class="tcard2"><div class="ring" data-ring="<%= brand.success_rate || 0 %>"><b><%= brand.success_rate || 0 %>%</b></div><b>Success Rate</b><small>Outlets running profitably</small></div>
+        <div class="tcard2"><div class="ring" data-ring="<%= (brand.rating || 0) * 20 %>" style="background:conic-gradient(var(--gold-2) calc(var(--p)*1%),#EEF1F5 0)"><b><%= brand.rating || '–' %></b></div><b>Average Rating</b><small><%= brand.review_count %> verified reviews</small></div>
+        <div class="tcard2"><div class="ring" data-ring="<%= Math.min(100, gp || 0) %>" style="background:conic-gradient(var(--navy) calc(var(--p)*1%),#EEF1F5 0)"><b><%= gp !== null ? '+' + gp + '%' : '–' %></b></div><b>Annual Growth</b><small>Outlet growth per year (CAGR)</small></div>
+      </div>
+    </div>
+
+    <% if (growth.length > 1) { %>
+    <div class="panel reveal chart-wrap">
+      <h2>Growth Analysis</h2>
+      <p class="muted" style="margin:-8px 0 14px">Number of outlets by year<%= brand.revenue_growth ? ' · Average revenue growth ' + brand.revenue_growth + '% YoY' : '' %></p>
+      <svg class="chart" viewBox="0 0 <%= W %> <%= Hh + 30 %>" role="img" aria-label="Outlet growth chart">
+        <% for (let i = 0; i <= 4; i++) { const y = pad + (Hh - pad) * i / 4; %><line class="gl" x1="<%= pad %>" x2="<%= W - pad %>" y1="<%= y %>" y2="<%= y %>"/><text x="4" y="<%= y + 4 %>"><%= Math.round(maxV * (1 - i / 4)) %></text><% } %>
+        <% const pts = []; growth.forEach((g, i) => { const h = (Hh - pad) * g.value / maxV; const x = pad + i * bw + bw * 0.2; const y = Hh - h; pts.push([x + bw * 0.3, y]); %>
+          <rect class="bar-r" x="<%= x %>" y="<%= y %>" width="<%= bw * 0.6 %>" height="<%= h %>" rx="6" style="transition-delay:<%= i * 0.1 %>s"><title><%= g.year %>: <%= g.value %> outlets</title></rect>
+          <text x="<%= x + bw * 0.3 %>" y="<%= y - 6 %>" text-anchor="middle" style="fill:var(--ink)"><%= g.value %></text>
+          <text x="<%= x + bw * 0.3 %>" y="<%= Hh + 20 %>" text-anchor="middle"><%= g.year %></text>
+        <% }) %>
+        <polyline class="trend" points="<%= pts.map(p => p.join(',')).join(' ') %>"/>
+      </svg>
+    </div>
+    <% } %>
+
+    <div class="panel reveal">
+      <h2>About <%= brand.name %></h2>
+      <div class="prose"><%- brand.description || '<p>Details coming soon.</p>' %></div>
+      <% if (brand.highlights) { %><h3 style="margin:22px 0 14px">Why choose this franchise</h3><ul class="highlights"><% brand.highlights.split('|').filter(Boolean).forEach(h => { %><li><%= h.trim() %></li><% }) %></ul><% } %>
+      <% if (brand.support) { %><h3 style="margin:22px 0 10px">Support provided</h3><p class="muted"><%= brand.support %></p><% } %>
+      <% if (brand.states_served) { %><h3 style="margin:22px 0 10px">Expanding in</h3><div class="chips"><% brand.states_served.split(',').forEach(st => { %><span class="chip">📍 <%= st.trim() %></span><% }) %></div><% } %>
+    </div>
+
+    <div class="panel reveal" id="reviews">
+      <h2>Ratings & Reviews</h2>
+      <div style="display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:center;margin-bottom:10px" class="rv-sum">
+        <div style="text-align:center"><div style="font-family:var(--display);font-size:4rem;color:var(--navy);line-height:1"><%= brand.rating || '–' %></div><div class="rating" style="justify-content:center"><%- H.stars(brand.rating) %></div><small class="muted"><%= brand.review_count %> reviews</small></div>
+        <div class="dist"><% dist.forEach(d => { %><div class="dist-row"><span><%= d.st %> ★</span><div class="bar"><i style="--w:<%= brand.review_count ? d.n / brand.review_count * 100 : 0 %>%"></i></div><span><%= d.n %></span></div><% }) %></div>
+      </div>
+      <% reviews.forEach(r => { %>
+      <div class="review">
+        <div class="review-head"><div><b><%= r.name %></b> <% if (r.is_franchisee) { %><span class="badge green">✔ Franchisee</span><% } %><br><small class="muted"><%= r.city %> · <%= new Date(r.created_at).toLocaleDateString('en-IN',{month:'short',year:'numeric'}) %></small></div><div class="rating" style="margin:0"><%- H.stars(r.rating) %></div></div>
+        <% if (r.title) { %><b style="display:block;margin-top:8px"><%= r.title %></b><% } %><p class="muted"><%= r.comment %></p>
+      </div>
+      <% }) %>
+      <% if (!reviews.length) { %><p class="muted">No reviews yet. Be the first to review this brand.</p><% } %>
+      <details style="margin-top:20px;border-top:1px solid var(--line);padding-top:18px">
+        <summary class="btn btn-outline btn-sm" style="list-style:none">✍ Write a review</summary>
+        <form action="/franchise/<%= brand.id %>/review" method="post" style="margin-top:18px">
+          <div class="field" style="margin-bottom:12px"><label>Your rating</label><div class="star-input"><% for (let i = 5; i >= 1; i--) { %><input type="radio" name="rating" id="st<%= i %>" value="<%= i %>" <%= i===5?'checked':'' %>><label for="st<%= i %>">★</label><% } %></div></div>
+          <div class="form-grid">
+            <div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+            <div class="field"><label>City</label><input name="city"></div>
+            <div class="field"><label>Phone (not shown)</label><input name="phone" type="tel"></div>
+            <div class="field"><label>Review title</label><input name="title"></div>
+            <div class="field full"><label>Your experience <i>*</i></label><textarea name="comment" required></textarea></div>
+            <label class="full" style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.9rem"><input type="checkbox" name="is_franchisee" value="1"> I am a franchisee of this brand</label>
+          </div>
+          <input type="text" name="website_url" class="hp" tabindex="-1" autocomplete="off">
+          <button class="btn btn-navy" style="margin-top:14px">Submit Review</button>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <aside class="sticky">
+    <div class="form-card" id="enquire">
+      <span class="eyebrow">Free enquiry</span>
+      <h3 style="margin:8px 0 4px">Get <%= brand.name %> Franchise</h3>
+      <p class="muted" style="font-size:.88rem;margin-bottom:16px">Get the franchise kit & a call back from the brand team.</p>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="brand_enquiry"><input type="hidden" name="brand_id" value="<%= brand.id %>">
+        <div class="form-grid">
+          <div class="field full"><label>Name <i>*</i></label><input name="name" required></div>
+          <div class="field full"><label>Mobile / WhatsApp <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field full"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field full"><label>Budget</label><select name="investment"><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+          <label class="full" style="display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700"><input type="checkbox" name="need_loan" value="Yes"> I need a franchise loan</label>
+          <label class="full" style="display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700"><input type="checkbox" name="need_property" value="Yes"> I need a shop / property</label>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:14px">Send Enquiry</button>
+        <a href="https://wa.me/<%= s.whatsapp_number %>?text=<%= encodeURIComponent('Hi, I am interested in ' + brand.name + ' franchise.') %>" target="_blank" rel="noopener" class="btn btn-wa btn-block" style="margin-top:8px" data-wa>WhatsApp Us</a>
+      </form>
+    </div>
+    <% if (brand.loan_available) { %>
+    <div class="panel" style="margin-top:20px;background:var(--gold-soft);border-color:#f3dfae">
+      <b style="font-size:1.05rem">💰 Loan available for this brand</b>
+      <p class="muted" style="font-size:.88rem;margin:6px 0 12px">Finance up to 70% of the investment through our lending partners.</p>
+      <button class="btn btn-navy btn-sm" data-enquire data-type="loan" data-brand="<%= brand.id %>" data-title="Loan for <%= brand.name %>">Check loan eligibility</button>
+    </div>
+    <% } %>
+  </aside>
+</div>
+
+<% if (similar.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">You may also like</span><h2>Similar Brands</h2></div></div>
+    <div class="cards"><% similar.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+<style>@media(max-width:680px){.rv-sum{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/footer') %>

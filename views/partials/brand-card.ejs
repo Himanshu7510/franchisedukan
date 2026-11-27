@@ -1,0 +1,35 @@
+<%
+  const palettes = [['#0F2B56','#1d4a8d'],['#D4961A','#f2b53a'],['#0E7C66','#16a085'],['#7C3AED','#a78bfa'],['#B91C1C','#ef4444'],['#0369A1','#38bdf8'],['#9D174D','#ec4899'],['#4D7C0F','#84cc16']];
+  const pal = palettes[(b.id || 0) % palettes.length];
+  const initials = (b.name || '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const gp = H.growthPct(b.growth_data);
+%>
+<article class="bcard">
+  <a href="/franchise/<%= b.slug %>" class="bcover" style="background:linear-gradient(135deg,<%= pal[0] %>,<%= pal[1] %>)">
+    <% if (b.cover) { %><img class="cov" src="<%= b.cover %>" alt="<%= b.name %> franchise" loading="lazy"><% } else { %><span class="mono"><%= initials %></span><span class="cat-ico"><%- H.icon(b.cat_icon) %></span><% } %>
+    <div class="badges">
+      <% if (b.featured) { %><span class="badge gold">★ Featured</span><% } %>
+      <% if (b.verified) { %><span class="badge">✔ Verified</span><% } %>
+      <% if (b.trending) { %><span class="badge red">🔥 Trending</span><% } %>
+    </div>
+  </a>
+  <div class="blogo"><% if (b.logo) { %><img src="<%= b.logo %>" alt="<%= b.name %> logo" loading="lazy"><% } else { %><span><%= initials %></span><% } %></div>
+  <div class="bbody">
+    <span class="cat"><%= b.category || 'Franchise' %> · <%= b.model %></span>
+    <h3><a href="/franchise/<%= b.slug %>"><%= b.name %></a></h3>
+    <div class="rating"><%- H.stars(b.rating) %> <%= b.rating ? b.rating.toFixed(1) : 'New' %> <small>(<%= b.review_count || 0 %> reviews)</small></div>
+    <div class="kv">
+      <div>Investment<b><%= H.lakhs(b.investment_min) %>–<%= H.lakhs(b.investment_max).replace('₹','') %></b></div>
+      <div>Area<b><%= b.area_min ? b.area_min + '+ sqft' : '—' %></b></div>
+      <div>Outlets<b><%= b.outlets || 0 %></b></div>
+    </div>
+    <div class="trust-row">
+      <div class="srate"><div class="lbl"><span>Success rate</span><b><%= b.success_rate || 0 %>%</b></div><div class="bar"><i style="--w:<%= b.success_rate || 0 %>%"></i></div></div>
+      <div class="growth-mini"><%- H.spark(b.growth_data, 80, 28) %><small>Growth</small><b><%= gp !== null ? '+' + gp + '%/yr' : '—' %></b></div>
+    </div>
+    <div class="bactions">
+      <a href="/franchise/<%= b.slug %>" class="btn btn-outline btn-sm">Details</a>
+      <button class="btn btn-gold btn-sm" data-enquire data-type="brand_enquiry" data-brand="<%= b.id %>" data-title="Enquire: <%= b.name %>">Enquire</button>
+    </div>
+  </div>
+</article>

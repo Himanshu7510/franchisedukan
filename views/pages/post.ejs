@@ -1,0 +1,9 @@
+<%- include('../partials/header', { schema: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, datePublished: post.created_at, author: { '@type': 'Organization', name: post.author || s.site_name }, image: post.image ? (s.site_url + post.image) : undefined } }) %>
+<section class="page-hero"><div class="hero-grid-bg"></div><div class="container hero-anim" style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></div><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)"><%= post.title %></h1><p><%= post.author || s.site_name %> · <%= new Date(post.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></p></div></section>
+<section class="section" style="padding-top:50px"><div class="container" style="max-width:860px">
+<% if (post.image) { %><img src="<%= post.image %>" alt="<%= post.title %>" style="border-radius:var(--r-lg);margin-bottom:30px;width:100%"><% } %>
+<article class="prose reveal"><%- post.content %></article>
+<div class="cta" style="margin-top:50px;padding:40px"><h2 style="font-size:2rem">Need help choosing a franchise?</h2><p>Talk to our experts for free.</p><button class="btn btn-gold" data-enquire data-type="expert" data-title="Ask Our Experts">Get Free Consultation</button></div>
+</div></section>
+<% if (more.length) { %><section class="section bg-cream"><div class="container"><h2 style="margin-bottom:30px">More Articles</h2><div class="cards"><% more.forEach(p => { %><a href="/blog/<%= p.slug %>" class="post-card"><div class="pc-img"><% if (p.image) { %><img src="<%= p.image %>" alt=""><% } else { %><span><%= p.title %></span><% } %></div><div class="pc-body"><h3><%= p.title %></h3><p><%= p.excerpt %></p></div></a><% }) %></div></div></section><% } %>
+<%- include('../partials/footer') %>

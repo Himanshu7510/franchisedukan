@@ -1,0 +1,21 @@
+<%- include('_top') %>
+<p style="color:var(--muted);margin-bottom:16px">Leads divided by state and city. Assign a <b>Division Manager</b> to a state/city in <a href="/admin/r/admins" style="text-decoration:underline">Team & Managers</a> — they will only see leads from their division.</p>
+<div class="grid g2">
+  <div class="card" style="padding:0;overflow:hidden"><h3 style="padding:18px 20px 0">State-wise</h3>
+  <div class="tbl" style="border:0"><table><tr><th>State</th><th>Total</th><th>New</th><th>Enquiry</th><th>Loan</th><th>Property</th><th>Resale</th><th>Partner</th><th>Won</th></tr>
+  <% states.forEach(r => { %><tr style="<%= r.state===selState?'background:#FFF8E7':'' %>"><td><a href="?state=<%= encodeURIComponent(r.state) %>"><b><%= r.state %></b></a></td><td><a href="/admin/leads?state=<%= encodeURIComponent(r.state) %>"><b><%= r.total %></b></a></td><td><%= r.new_ %></td><td><%= r.enquiry %></td><td><%= r.loan %></td><td><%= r.property %></td><td><%= r.resale %></td><td><%= r.partner %></td><td><b style="color:var(--green)"><%= r.converted %></b></td></tr><% }) %>
+  <% if (!states.length) { %><tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted)">No leads yet</td></tr><% } %>
+  </table></div></div>
+  <div class="card" style="padding:0;overflow:hidden"><h3 style="padding:18px 20px 0">City-wise: <%= selState || '' %></h3>
+  <div class="tbl" style="border:0"><table><tr><th>City</th><th>Total</th><th>New</th><th>Enquiry</th><th>Loan</th><th>Property</th><th>Won</th></tr>
+  <% cities.forEach(r => { %><tr><td><b><%= r.city %></b></td><td><a href="/admin/leads?state=<%= encodeURIComponent(selState) %>&city=<%= encodeURIComponent(r.city) %>"><b><%= r.total %></b></a></td><td><%= r.new_ %></td><td><%= r.enquiry %></td><td><%= r.loan %></td><td><%= r.property %></td><td><b style="color:var(--green)"><%= r.converted %></b></td></tr><% }) %>
+  </table></div></div>
+</div>
+<div class="grid g2" style="margin-top:18px">
+  <div class="card"><h3>Division managers <% if (admin.role==='superadmin') { %><a href="/admin/r/admins/new" class="btn btn-s btn-g">+ Add manager</a><% } %></h3>
+  <% managers.forEach(m => { %><div class="note"><b><%= m.name %></b><br><small>States: <%= m.state || '—' %><%= m.city ? ' · Cities: ' + m.city : '' %></small></div><% }) %>
+  <% if (!managers.length) { %><p style="color:var(--muted)">No division managers yet.</p><% } %></div>
+  <div class="card"><h3>Properties by city</h3>
+  <% propsByCity.forEach(p => { %><div class="hbar" style="grid-template-columns:1fr 60px 60px"><span><%= p.city %>, <%= p.state %></span><small><%= p.live %> live</small><b><%= p.n %> total</b></div><% }) %></div>
+</div>
+<%- include('_bottom') %>

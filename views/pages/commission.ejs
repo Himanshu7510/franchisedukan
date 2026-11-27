@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Earn Commission</div>
+    <h1><%= s.commission_title %></h1>
+    <p><%= s.commission_text %></p>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container">
+    <div class="services stagger" style="margin-bottom:60px">
+      <div class="service"><div class="ico">👤</div><h3>Provide Franchise to Investor</h3><p>Know someone who wants to start a business? Refer them. When they buy a franchise through us, you earn <b><%= s.commission_investor_pct %></b>.</p></div>
+      <div class="service"><div class="ico">🏬</div><h3>Provide Property on Lease</h3><p>Share a shop or commercial space. When it's leased to a franchise brand, you earn <b><%= s.commission_property_pct %></b>.</p></div>
+      <div class="service"><div class="ico">📊</div><h3>Track Every Referral</h3><p>Our team updates you at each stage — contacted, meeting, negotiation, closed — and pays your commission on closure.</p></div>
+    </div>
+    <div class="center"><div class="tabs" data-tabs="ref"><button class="on" data-tab="ref-inv">Refer an Investor</button><button data-tab="ref-prop">Refer a Property</button><button data-tab="ref-partner">Become a Partner</button></div></div>
+
+    <div class="tab-pane on" id="ref-inv" data-group="ref"><div class="form-card" style="max-width:820px;margin:0 auto">
+      <h3>Refer an Investor</h3><p class="muted" style="margin-bottom:18px;font-size:.9rem">Tell us about the person interested in buying a franchise.</p>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="investor_referral">
+        <div class="form-grid">
+          <div class="field full"><b>Your details (partner)</b></div>
+          <div class="field"><label>Your name <i>*</i></label><input name="referrer_name" required></div>
+          <div class="field"><label>Your mobile <i>*</i></label><input name="referrer_phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field full" style="border-top:1px dashed var(--line);padding-top:12px"><b>Investor details</b></div>
+          <div class="field"><label>Investor name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Investor mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field"><label>Budget</label><select name="investment"><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+          <div class="field"><label>Interested brand</label><select name="brand_id"><option value="">Any / not sure</option><% brands.forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+          <div class="field full"><label>Notes</label><textarea name="message" rows="3"></textarea></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Submit Referral</button>
+      </form>
+    </div></div>
+
+    <div class="tab-pane" id="ref-prop" data-group="ref"><div class="form-card" style="max-width:820px;margin:0 auto">
+      <h3>Refer a Property for Lease</h3><p class="muted" style="margin-bottom:18px;font-size:.9rem">Share a property that could suit a franchise outlet.</p>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="property_referral">
+        <div class="form-grid">
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Your mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Property type</label><select name="property_type"><option>Shop</option><option>Showroom</option><option>Kiosk</option><option>Commercial Space</option><option>Food Court</option><option>Office</option></select></div>
+          <div class="field"><label>Area (sqft)</label><input name="area_sqft" type="number"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field"><label>Locality</label><input name="locality"></div>
+          <div class="field"><label>Expected rent (₹/month)</label><input name="rent" type="number"></div>
+          <div class="field"><label>Owner name</label><input name="owner_name"></div>
+          <div class="field"><label>Owner mobile</label><input name="owner_phone" type="tel"></div>
+          <div class="field full"><label>Notes</label><textarea name="message" rows="3"></textarea></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Submit Property</button>
+      </form>
+    </div></div>
+
+    <div class="tab-pane" id="ref-partner" data-group="ref"><div class="form-card" style="max-width:820px;margin:0 auto">
+      <h3>Register as Channel Partner</h3><p class="muted" style="margin-bottom:18px;font-size:.9rem">Real-estate brokers, consultants, CA firms and business networks — partner with us city-wise.</p>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="partner">
+        <div class="form-grid">
+          <div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>Profession</label><select name="profession"><option>Property broker</option><option>Business consultant</option><option>CA / Finance</option><option>Franchise consultant</option><option>Other</option></select></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field full"><label>Experience / network</label><textarea name="message" rows="3"></textarea></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Register as Partner</button>
+      </form>
+    </div></div>
+    <p class="center muted" style="margin-top:24px;font-size:.85rem">Commission is paid only on successfully closed deals as per the partner terms shared on registration.</p>
+  </div>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,318 @@
+<%
+const schema = faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) } : null;
+const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+%>
+<%- include('../partials/header', { schema }) %>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div><div class="orb o2"></div>
+  <div class="container">
+    <div class="hero-anim">
+      <div class="hero-badge"><b>NEW</b> <%= s.hero_badge %></div>
+      <h1><%- s.hero_title %></h1>
+      <p class="lead"><%= s.hero_subtitle %></p>
+      <div class="hero-cta">
+        <a href="/franchises" class="btn btn-gold"><%= s.hero_cta_primary %> →</a>
+        <a href="/list-your-brand" class="btn btn-ghost"><%= s.hero_cta_secondary %></a>
+      </div>
+      <form class="search-box" action="/franchises" method="get" role="search">
+        <div class="sf"><label for="q">Brand or keyword</label><input id="q" name="q" placeholder="e.g. Chai, Salon, Education"></div>
+        <div class="sf"><label for="hc">Category</label><select id="hc" name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>"><%= c.name %></option><% }) %></select></div>
+        <div class="sf"><label for="hi">Investment</label><select id="hi" name="investment"><option value="">Any budget</option><% H.INVESTMENT_RANGES.forEach(r => { %><option value="<%= r.key %>"><%= r.label %></option><% }) %></select></div>
+        <button class="btn btn-navy" type="submit">Search</button>
+      </form>
+      <div class="hero-trust">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5 9-10"/></svg>Verified brands</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5 9-10"/></svg>Real reviews & ratings</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5 9-10"/></svg>Loan assistance</span>
+      </div>
+    </div>
+    <% const hb = featured[0] || trending[0]; %>
+    <div class="hero-visual" aria-hidden="true">
+      <% if (hb) { %>
+      <div class="hv-card hv-main">
+        <div class="hv-cover"><%- H.icon(hb.cat_icon, 56) %><span class="badge gold" style="position:absolute;top:10px;left:10px">★ Top rated</span></div>
+        <b style="font-family:var(--display);font-size:1.5rem;text-transform:uppercase"><%= hb.name %></b>
+        <div class="rating" style="margin:4px 0 6px"><%- H.stars(hb.rating) %> <%= hb.rating || '' %></div>
+        <div class="hv-row"><span>Investment</span><b><%= H.lakhs(hb.investment_min) %> – <%= H.lakhs(hb.investment_max) %></b></div>
+        <div class="hv-row"><span>Outlets</span><b><%= hb.outlets %></b></div>
+        <div class="hv-row"><span>Success rate</span><b style="color:var(--green)"><%= hb.success_rate %>%</b></div>
+      </div>
+      <% } %>
+      <div class="hv-card hv-lead"><div class="av">RK</div><div><b style="font-size:.9rem">New enquiry received</b><small><span class="pulse-dot"></span> Just now · Raipur</small></div></div>
+      <div class="hv-card hv-mini"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">BRAND GROWTH</small><div class="big">+<%= hb ? (H.growthPct(hb.growth_data) || 0) : 0 %>%</div><small class="muted">outlets per year</small><div style="margin-top:8px" class="in"><%- hb ? H.spark(hb.growth_data, 190, 40) : '' %></div></div>
+      <div class="hv-card hv-rate"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">LOAN APPROVED</small><div style="font-family:var(--display);font-size:2rem;color:var(--navy)">₹ 15,00,000</div><small class="muted">via partner bank · 9.5% p.a.</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <% for (let k = 0; k < 2; k++) { %><span>Free Brand Listing</span><span>Franchise Business Loan</span><span>Resell Franchise</span><span>Property on Lease</span><span>Earn Commission</span><span>Verified Investors</span><span>Pay Only On Success</span><% } %>
+</div></div>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid reveal">
+      <div class="stat"><div class="num"><span data-count="<%= s.stat_brands %>">0</span><em>+</em></div><p>Franchise Brands</p></div>
+      <div class="stat"><div class="num"><span data-count="<%= s.stat_cities %>">0</span><em>+</em></div><p>Cities Covered</p></div>
+      <div class="stat"><div class="num"><span data-count="<%= s.stat_enquiries %>">0</span><em>+</em></div><p>Enquiries Served</p></div>
+      <div class="stat"><div class="num"><span data-count="<%= s.stat_success %>">0</span><em>%</em></div><p>Success Rate</p></div>
+      <div class="stat"><div class="num"><span data-count="<%= reviewStats.avg || 4.8 %>">0</span><em>★</em></div><p>Avg. Brand Rating</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">One marketplace, every need</span>
+      <h2>Everything You Need To <span class="text-gold">Buy, Sell & Grow</span></h2>
+      <p>Whether you want to invest in a franchise, expand your brand or earn from your property — we've got you covered.</p>
+    </div>
+    <div class="services stagger">
+      <a href="/franchises" class="service"><div class="ico"><%- svc('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>') %></div><h3>Buy a Franchise</h3><p>Compare verified brands by investment, ROI, ratings, success rate and growth — then enquire free.</p><span class="more">Explore brands →</span></a>
+      <a href="/list-your-brand" class="service"><span class="tag">Free</span><div class="ico"><%- svc('<path d="M12 5v14M5 12h14"/>') %></div><h3>List Your Brand</h3><p>Zero listing cost. Get qualified investor leads state-wise & city-wise. Pay only a success fee.</p><span class="more">List for free →</span></a>
+      <a href="/franchise-loan" class="service"><div class="ico"><%- svc('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>') %></div><h3>Franchise Loan</h3><p>Funding up to ₹50 Lakhs through partner banks, NBFCs & government schemes.</p><span class="more">Check eligibility →</span></a>
+      <a href="/resell-franchise" class="service"><div class="ico"><%- svc('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>') %></div><h3>Resell Franchise</h3><p>Sell your running outlet to verified investors, or buy an established business with revenue.</p><span class="more">Buy / sell outlet →</span></a>
+      <a href="/property-on-lease" class="service"><div class="ico"><%- svc('<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>') %></div><h3>Property on Lease</h3><p>Find ready shops & commercial spaces for franchises — or list your property and earn.</p><span class="more">Find property →</span></a>
+      <a href="/earn-commission" class="service"><span class="tag">Earn</span><div class="ico"><%- svc('<path d="M6 3h12M6 8h12M14 21 6 13h3a5 5 0 0 0 0-10"/>') %></div><h3>Earn Commission</h3><p>Refer an investor or a property. Get paid on every successful franchise deal.</p><span class="more">Become a partner →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Hand-picked</span><h2>Featured Franchise Brands</h2><p>Verified brands with strong ratings, proven success rates and consistent outlet growth.</p></div>
+      <a href="/franchises" class="btn btn-navy">View all brands →</a>
+    </div>
+    <div class="cards">
+      <% featured.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">Browse by industry</span><h2>Popular Categories</h2></div>
+    <div class="cats stagger">
+      <% catCounts.forEach(c => { %>
+      <a href="/franchises?category=<%= c.slug %>" class="cat-tile"><span class="ci"><%- H.icon(c.icon, 26) %></span><span><b><%= c.name %></b><small><%= c.n %> brands</small></span></a>
+      <% }) %>
+    </div>
+    <div class="section-head center reveal" style="margin:70px 0 30px"><span class="eyebrow">Browse by budget</span><h2>Investment Range</h2></div>
+    <div class="inv stagger">
+      <% H.INVESTMENT_RANGES.forEach(r => { %><a href="/franchises?investment=<%= r.key %>"><small>Investment</small><b><%= r.label %></b></a><% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / ANALYTICS -->
+<section class="section bg-cream">
+  <div class="container trust-grid">
+    <div class="reveal">
+      <span class="eyebrow">Invest with confidence</span>
+      <h2>Data You Can <span class="text-gold">Trust</span></h2>
+      <p class="muted" style="margin-top:14px">Every brand on FranchiseDukan shows real ratings, a verified success rate and year-by-year growth analysis — so you invest on facts, not promises.</p>
+      <div class="trust-points stagger">
+        <div class="tp"><div class="ti">★</div><b>Ratings & Reviews</b><p>Moderated reviews from franchisees and investors.</p></div>
+        <div class="tp"><div class="ti">%</div><b>Success Rate</b><p>Share of outlets running profitably, verified by our team.</p></div>
+        <div class="tp"><div class="ti">↗</div><b>Growth Analysis</b><p>Outlet growth by year with annual growth rate.</p></div>
+        <div class="tp"><div class="ti">✔</div><b>Verified Brands</b><p>Documents, outlets & ownership checked before the badge.</p></div>
+      </div>
+    </div>
+    <div class="leaderboard reveal d2">
+      <h3>Top Rated Brands <a href="/franchises?sort=rating" class="btn btn-sm btn-outline" style="font-family:var(--body);text-transform:none">See all</a></h3>
+      <% topRated.forEach((b, i) => { %>
+      <a href="/franchise/<%= b.slug %>" class="lb-row">
+        <span class="lb-rank"><%= i + 1 %></span>
+        <span><b><%= b.name %></b><small><%= b.category %> · <%- H.stars(b.rating) %></small></span>
+        <span><small>Success</small><b style="color:var(--green)"><%= b.success_rate %>%</b></span>
+        <%- H.spark(b.growth_data, 120, 34) %>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container center">
+    <div class="section-head center reveal"><span class="eyebrow">Simple process</span><h2>How It Works</h2></div>
+    <div class="tabs" data-tabs="how"><button class="on" data-tab="how-inv">For Investors</button><button data-tab="how-brand">For Brands</button><button data-tab="how-partner">For Partners</button></div>
+    <div class="tab-pane on" id="how-inv" data-group="how"><div class="steps" style="text-align:left">
+      <div class="step"><div class="si">🔍</div><b>Discover</b><p>Search brands by category, budget and city.</p></div>
+      <div class="step"><div class="si">📊</div><b>Compare</b><p>Check ratings, success rate, ROI and growth data.</p></div>
+      <div class="step"><div class="si">📞</div><b>Enquire Free</b><p>Our expert connects you with the brand directly.</p></div>
+      <div class="step"><div class="si">🚀</div><b>Launch</b><p>Get loan & property support and open your outlet.</p></div>
+    </div></div>
+    <div class="tab-pane" id="how-brand" data-group="how"><div class="steps" style="text-align:left">
+      <div class="step"><div class="si">📝</div><b>List Free</b><p>Submit your brand details in 5 minutes.</p></div>
+      <div class="step"><div class="si">✔</div><b>Get Verified</b><p>Our team verifies and publishes your listing.</p></div>
+      <div class="step"><div class="si">📥</div><b>Receive Leads</b><p>State & city-wise investor leads on WhatsApp & email.</p></div>
+      <div class="step"><div class="si">🤝</div><b>Close & Pay</b><p>Pay a success fee only when the deal closes.</p></div>
+    </div></div>
+    <div class="tab-pane" id="how-partner" data-group="how"><div class="steps" style="text-align:left">
+      <div class="step"><div class="si">👤</div><b>Register</b><p>Join as a referral or property partner.</p></div>
+      <div class="step"><div class="si">📤</div><b>Refer</b><p>Share investor or property details with us.</p></div>
+      <div class="step"><div class="si">📈</div><b>Track</b><p>We handle the deal — you get status updates.</p></div>
+      <div class="step"><div class="si">💰</div><b>Earn</b><p>Receive your commission on a successful deal.</p></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">Transparent pricing</span><h2>No Listing Fee. <span class="text-gold">Ever.</span></h2></div>
+    <div class="pricing">
+      <div class="price-card reveal"><h3><%= s.pricing_brand_title %></h3><div class="fee"><%= s.pricing_brand_fee %></div><p class="muted"><%= s.pricing_brand_text %></p>
+        <ul><li>Free brand listing & brand page</li><li>State-wise & city-wise investor leads</li><li>Instant WhatsApp & email lead alerts</li><li>Ratings, success rate & growth showcase</li><li>Pay only when a franchise is sold</li></ul>
+        <a href="/list-your-brand" class="btn btn-navy">List Your Brand Free</a></div>
+      <div class="price-card dark reveal d2"><span class="ribbon">FREE</span><h3><%= s.pricing_investor_title %></h3><div class="fee"><%= s.pricing_investor_fee %></div><p><%= s.pricing_investor_text %></p>
+        <ul><li>Browse & compare unlimited brands</li><li>Free expert consultation</li><li>Franchise loan assistance</li><li>Shop / property search support</li><li>Resale outlets with real revenue data</li></ul>
+        <button class="btn btn-gold" data-enquire data-type="investor" data-title="Investor Registration" data-sub="Register free and get a shortlist of brands matching your budget.">Register as Investor</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOAN -->
+<section class="section bg-navy" style="position:relative;overflow:hidden">
+  <div class="hero-grid-bg"></div>
+  <div class="container loan-band" style="position:relative">
+    <div class="reveal">
+      <span class="eyebrow">Funding made easy</span>
+      <h2 style="color:#fff"><%= s.loan_title %></h2>
+      <p style="color:#c9d4e6;margin-top:14px"><%= s.loan_text %></p>
+      <ul class="checks"><% lenders.forEach(l => { %><li><%= l.name %> — <%= l.rate %>, <%= l.max_amount %></li><% }) %></ul>
+      <a href="/franchise-loan" class="btn btn-gold">Apply for Loan →</a>
+    </div>
+    <div class="emi reveal d2" data-emi>
+      <h3 style="margin-bottom:18px">EMI Calculator</h3>
+      <div class="row"><label>Loan amount <b data-o="amount"></b></label><input type="range" name="emi_amount" min="1" max="50" value="10"></div>
+      <div class="row"><label>Interest rate <b data-o="rate"></b></label><input type="range" name="emi_rate" min="8" max="20" step="0.5" value="11"></div>
+      <div class="row"><label>Tenure <b data-o="years"></b></label><input type="range" name="emi_years" min="1" max="7" value="5"></div>
+      <div class="emi-out"><div><small>Monthly EMI</small><b data-o="emi"></b></div><div><small>Interest</small><b data-o="interest"></b></div><div><small>Total</small><b data-o="total"></b></div></div>
+      <button class="btn btn-navy btn-block" data-enquire data-type="loan" data-title="Franchise Loan Enquiry">Get Loan Offer</button>
+    </div>
+  </div>
+</section>
+
+<!-- PROPERTY & RESALE -->
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="split-box a reveal">
+        <span class="eyebrow">Resale marketplace</span><h2 style="font-size:2.2rem;margin:8px 0">Running Franchises For Sale</h2>
+        <p class="muted" style="margin-bottom:20px">Buy an outlet that already has customers and revenue — or sell yours.</p>
+        <% resales.slice(0,2).forEach(r => { %>
+        <a href="/resale/<%= r.slug %>" class="lcard" style="flex-direction:row;margin-bottom:12px"><div class="lc-body"><span class="badge gold" style="align-self:flex-start"><%= r.brand_name %></span><h3 style="font-size:1.15rem"><%= r.title %></h3><div class="loc">📍 <%= r.city %>, <%= r.state %></div><div style="display:flex;gap:18px;margin-top:8px;font-size:.85rem"><span>Price <b><%= H.money(r.asking_price) %></b></span><span>Revenue <b><%= H.money(r.monthly_revenue) %>/mo</b></span></div></div></a>
+        <% }) %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a href="/resell-franchise" class="btn btn-navy btn-sm">Browse resale</a><a href="/resell-franchise#sell" class="btn btn-outline btn-sm">Sell my outlet</a></div>
+      </div>
+      <div class="split-box b reveal d2">
+        <span class="eyebrow">Commercial leasing</span><h2 style="font-size:2.2rem;margin:8px 0">Property On Lease</h2>
+        <p class="muted" style="margin-bottom:20px">Ready shops, kiosks & commercial spaces in prime locations — city-wise.</p>
+        <% properties.slice(0,2).forEach(p => { %>
+        <a href="/property/<%= p.slug %>" class="lcard" style="margin-bottom:12px"><div class="lc-body"><span class="badge" style="align-self:flex-start;background:var(--navy);color:#fff"><%= p.type %></span><h3 style="font-size:1.15rem"><%= p.title %></h3><div class="loc">📍 <%= p.locality %>, <%= p.city %></div><div style="display:flex;gap:18px;margin-top:8px;font-size:.85rem"><span>Rent <b><%= H.inr(p.rent) %>/mo</b></span><span>Area <b><%= p.area_sqft %> sqft</b></span></div></div></a>
+        <% }) %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a href="/property-on-lease" class="btn btn-navy btn-sm">Find property</a><a href="/property-on-lease#list" class="btn btn-outline btn-sm">List my property</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMISSION -->
+<section class="section tight">
+  <div class="container">
+    <div class="commission reveal">
+      <div>
+        <span class="eyebrow" style="color:#fff">Partner program</span>
+        <h2><%= s.commission_title %></h2>
+        <p style="margin:14px 0 26px;opacity:.95"><%= s.commission_text %></p>
+        <a href="/earn-commission" class="btn btn-white">Start Earning →</a>
+      </div>
+      <div class="com-cards">
+        <div class="com-card"><div class="ci">👤</div><div><b>Refer an Investor</b><small><%= s.commission_investor_pct %></small></div></div>
+        <div class="com-card"><div class="ci">🏬</div><div><b>Provide a Property on Lease</b><small><%= s.commission_property_pct %></small></div></div>
+        <div class="com-card"><div class="ci">🏷️</div><div><b>Refer a Brand</b><small>Bonus on every closed deal</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<% if (testimonials.length) { %>
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">Success stories</span><h2>What Our Community Says</h2></div>
+    <div class="testi stagger">
+      <% testimonials.forEach(t => { %>
+      <div class="tcard"><div class="rating" style="margin:0"><%- H.stars(t.rating) %></div><p><%= t.quote %></p>
+        <div class="who"><div class="av"><% if (t.photo) { %><img src="<%= t.photo %>" alt="<%= t.name %>"><% } else { %><%= t.name.split(' ').map(w=>w[0]).join('').slice(0,2) %><% } %></div><div><b><%= t.name %></b><small><%= t.role %><%= t.city ? ', ' + t.city : '' %></small></div></div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- FAQ + EXPERT FORM -->
+<section class="section">
+  <div class="container" style="display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:start" id="faq-grid">
+    <div>
+      <div class="section-head reveal"><div><span class="eyebrow">Got questions?</span><h2>Frequently Asked Questions</h2></div></div>
+      <div class="faq reveal" style="margin:0">
+        <% faqs.forEach((f, i) => { %><details <%= i===0?'open':'' %>><summary><%= f.question %></summary><p><%= f.answer %></p></details><% }) %>
+      </div>
+    </div>
+    <div class="form-card reveal d2 sticky">
+      <span class="eyebrow">Ask our experts</span>
+      <h3 style="margin:8px 0 14px">Get Free Guidance</h3>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="expert">
+        <div class="field" style="margin-bottom:12px"><label>I want to</label><div class="radio-pills"><label><input type="radio" name="interest" value="Buy a Franchise" checked><span>Buy a Franchise</span></label><label><input type="radio" name="interest" value="Expand My Brand"><span>Expand My Brand</span></label><label><input type="radio" name="interest" value="Get a Loan"><span>Get a Loan</span></label></div></div>
+        <div class="form-grid">
+          <div class="field full"><label>Name <i>*</i></label><input name="name" required></div>
+          <div class="field full"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City</label><input name="city"></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Request Call Back</button>
+        <p class="form-note">By submitting you agree to our Terms & Privacy Policy.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media(max-width:1080px){#faq-grid{grid-template-columns:1fr!important}}</style>
+
+<!-- BLOG -->
+<% if (posts.length) { %>
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Latest insights</span><h2>Franchise Guides & News</h2></div><a href="/blog" class="btn btn-outline">View all</a></div>
+    <div class="cards stagger">
+      <% posts.forEach(p => { %><a href="/blog/<%= p.slug %>" class="post-card"><div class="pc-img"><% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy"><% } else { %><span><%= p.title %></span><% } %></div><div class="pc-body"><small class="muted"><%= new Date(p.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></small><h3><%= p.title %></h3><p><%= p.excerpt %></p></div></a><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- CTA -->
+<section class="section">
+  <div class="container">
+    <div class="cta reveal">
+      <span class="eyebrow">Free forever listing</span>
+      <h2 style="margin-top:10px"><%= s.cta_title %></h2>
+      <p><%= s.cta_text %></p>
+      <div class="hero-cta"><a href="/list-your-brand" class="btn btn-gold">List Your Brand Free</a><a href="https://wa.me/<%= s.whatsapp_number %>" class="btn btn-ghost" target="_blank" rel="noopener" data-wa>Chat on WhatsApp</a></div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

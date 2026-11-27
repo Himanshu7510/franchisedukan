@@ -1,0 +1,2 @@
+<input type="text" name="website_url" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<% ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid','referrer','landing_page','page_url'].forEach(f => { %><input type="hidden" name="<%= f %>" data-track="<%= f %>"><% }) %>

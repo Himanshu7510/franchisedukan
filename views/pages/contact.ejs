@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<section class="page-hero"><div class="hero-grid-bg"></div><div class="container hero-anim"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Contact Us</h1><p>We usually respond within a few hours on working days.</p></div></section>
+<section class="section"><div class="container trust-grid" style="align-items:start">
+<div class="reveal">
+<div class="tp" style="margin-bottom:14px"><div class="ti">📞</div><b>Call us</b><p><a href="tel:<%= s.phone.replace(/\s/g,'') %>"><%= s.phone %></a> · <%= s.business_hours %></p></div>
+<div class="tp" style="margin-bottom:14px"><div class="ti">💬</div><b>WhatsApp</b><p><a href="https://wa.me/<%= s.whatsapp_number %>" target="_blank" rel="noopener" data-wa>Chat with us instantly</a></p></div>
+<div class="tp" style="margin-bottom:14px"><div class="ti">✉</div><b>Email</b><p><a href="mailto:<%= s.email %>"><%= s.email %></a></p></div>
+<div class="tp"><div class="ti">📍</div><b>Office</b><p><%= s.address %></p></div>
+<div style="margin-top:20px"><%- include('../partials/social') %></div>
+</div>
+<div class="form-card reveal d2"><h3 style="margin-bottom:16px">Send a Message</h3>
+<form action="/lead" method="post" data-ajax><input type="hidden" name="type" value="contact">
+<div class="form-grid">
+<div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+<div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+<div class="field full"><label>Email</label><input name="email" type="email"></div>
+<div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+<div class="field"><label>City</label><input name="city"></div>
+<div class="field full"><label>Subject</label><select name="subject"><option>I want to buy a franchise</option><option>I want to list my brand</option><option>Franchise loan</option><option>Resell my franchise</option><option>Property on lease</option><option>Partnership / commission</option><option>Other</option></select></div>
+<div class="field full"><label>Message</label><textarea name="message"></textarea></div>
+</div><%- include('../partials/track') %>
+<button class="btn btn-gold btn-block" style="margin-top:16px">Send Message</button></form></div>
+</div></section>
+<%- include('../partials/footer') %>

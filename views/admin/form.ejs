@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+  <a href="/admin/r/<%= resKey %>" class="btn">← Back to <%= r.title %></a>
+  <% if (item.id && r.view && item.slug) { %><a href="<%= r.view(item) %>" target="_blank" class="btn">View on website ↗</a><% } %>
+  <% if (typeof extra !== 'undefined' && extra) { %><span class="btn" style="cursor:default">📥 <%= extra.leads %> leads</span><span class="btn" style="cursor:default">⭐ <%= extra.reviews.avg || '–' %> (<%= extra.reviews.n %> reviews)</span><a class="btn" href="/admin/leads?brand=<%= item.id %>">See brand leads</a><a class="btn" href="/admin/r/reviews?brand_id=<%= item.id %>">Moderate reviews</a><% } %>
+</div>
+<form class="card" method="post" action="/admin/r/<%= resKey %>/<%= item.id || 'new' %>" enctype="multipart/form-data" style="max-width:980px">
+  <% const groups = {}; r.fields.forEach(f => { (groups[f.group || 'Details'] = groups[f.group || 'Details'] || []).push(f); }); %>
+  <% Object.entries(groups).forEach(([gname, fields]) => { %>
+  <div class="fgroup"><h4><%= gname %></h4><div class="fcols">
+    <% fields.forEach(f => { const v = item[f.name] ?? ''; const wide = ['textarea','richtext'].includes(f.type); %>
+    <div class="field <%= wide ? 'wide' : '' %>">
+      <% if (f.type === 'checkbox') { %><label class="chk"><input type="checkbox" name="<%= f.name %>" value="1" <%= v ? 'checked' : '' %>> <%= f.label %></label>
+      <% } else { %><label><%= f.label %><%= f.required ? ' *' : '' %></label>
+        <% if (f.type === 'textarea') { %><textarea name="<%= f.name %>" <%= f.required?'required':'' %>><%= v %></textarea>
+        <% } else if (f.type === 'richtext') { %><div class="rte-wrap"><div class="rte-bar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="h2">H2</button><button data-cmd="h3">H3</button><button data-cmd="p">P</button><button data-cmd="insertUnorderedList">• List</button><button data-cmd="insertOrderedList">1. List</button><button data-cmd="link">Link</button><button data-cmd="img">Img</button><button data-cmd="html">&lt;/&gt; HTML</button></div><div class="rte" contenteditable="true"><%- v %></div><textarea name="<%= f.name %>" style="display:none" class="code"><%= v %></textarea></div>
+        <% } else if (f.type === 'select') { const opts = typeof f.options === 'function' ? f.options() : f.options; %><select name="<%= f.name %>" <%= f.required?'required':'' %>><option value="">—</option><% opts.forEach(([ov, ol]) => { %><option value="<%= ov %>" <%= String(v)===String(ov)?'selected':'' %>><%= ol %></option><% }) %></select>
+        <% } else if (f.type === 'image') { %><div class="img-prev"><% if (v) { %><img src="<%= v %>" alt=""><label class="chk" style="font-weight:600"><input type="checkbox" name="<%= f.name %>_remove" value="1"> remove</label><% } %></div><input type="file" name="<%= f.name %>" accept="image/*"><input type="text" name="<%= f.name %>_url" value="<%= v %>" placeholder="…or paste image URL" style="margin-top:6px">
+        <% } else if (f.type === 'password') { %><input type="password" name="<%= f.name %>" autocomplete="new-password" <%= !item.id ? 'required' : '' %>>
+        <% } else { %><input type="<%= f.type === 'number' ? 'number' : 'text' %>" <%= f.type === 'number' ? 'step=any' : '' %> name="<%= f.name %>" value="<%= v %>" <%= f.required?'required':'' %>><% } %>
+      <% } %>
+      <% if (f.help) { %><div class="help"><%= f.help %></div><% } %>
+    </div>
+    <% }) %>
+  </div></div>
+  <% }) %>
+  <button class="btn btn-p">💾 Save <%= r.singular %></button>
+</form>
+<%- include('_bottom') %>

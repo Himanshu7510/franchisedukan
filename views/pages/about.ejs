@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<section class="page-hero"><div class="hero-grid-bg"></div><div class="orb o1"></div><div class="container hero-anim"><div class="crumbs"><a href="/">Home</a> / About</div><h1>About <span class="text-gold"><%= s.site_name %></span></h1><p><%= s.site_tagline %></p></div></section>
+<section class="section"><div class="container trust-grid">
+<div class="prose reveal"><%- s.about_content %></div>
+<div class="stats-grid reveal d2" style="grid-template-columns:1fr 1fr">
+<div class="stat"><div class="num"><span data-count="<%= s.stat_brands %>">0</span><em>+</em></div><p>Brands</p></div>
+<div class="stat" style="border-right:0"><div class="num"><span data-count="<%= s.stat_cities %>">0</span><em>+</em></div><p>Cities</p></div>
+<div class="stat" style="border-top:1px solid var(--line)"><div class="num"><span data-count="<%= s.stat_enquiries %>">0</span><em>+</em></div><p>Enquiries</p></div>
+<div class="stat" style="border-right:0;border-top:1px solid var(--line)"><div class="num"><span data-count="<%= s.stat_success %>">0</span><em>%</em></div><p>Success rate</p></div>
+</div></div></section>
+<% if (testimonials.length) { %><section class="section bg-cream"><div class="container"><div class="section-head center"><span class="eyebrow">Success stories</span><h2>What People Say</h2></div><div class="testi stagger"><% testimonials.forEach(t => { %><div class="tcard"><div class="rating" style="margin:0"><%- H.stars(t.rating) %></div><p><%= t.quote %></p><div class="who"><div class="av"><%= t.name.split(' ').map(w=>w[0]).join('').slice(0,2) %></div><div><b><%= t.name %></b><small><%= t.role %></small></div></div></div><% }) %></div></div></section><% } %>
+<%- include('../partials/footer') %>

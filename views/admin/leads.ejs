@@ -1,0 +1,47 @@
+<%- include('_top') %>
+<% const qs = o => '?' + new URLSearchParams(Object.fromEntries(Object.entries({ ...query, ...o }).filter(([k, v]) => v !== '' && v !== undefined && v !== null))).toString(); %>
+<div class="tabs">
+  <a href="<%= qs({ status: '', page: '' }) %>" class="<%= !query.status ? 'on' : '' %>">All (<%= statusCounts.reduce((a, r) => a + r.n, 0) %>)</a>
+  <% H.LEAD_STATUSES.forEach(st => { const r = statusCounts.find(x => x.status === st); %><a href="<%= qs({ status: st, page: '' }) %>" class="<%= query.status === st ? 'on' : '' %>"><%= st %> (<%= r ? r.n : 0 %>)</a><% }) %>
+</div>
+<form class="filters" method="get">
+  <input type="hidden" name="status" value="<%= query.status || '' %>">
+  <input name="q" value="<%= query.q || '' %>" placeholder="Search name, phone, email…" style="min-width:200px">
+  <select name="type"><option value="">All types</option><% Object.entries(H.LEAD_TYPES).forEach(([k, v]) => { %><option value="<%= k %>" <%= query.type===k?'selected':'' %>><%= v %></option><% }) %></select>
+  <select name="state"><option value="">All states</option><% H.STATES.forEach(st => { %><option <%= query.state===st?'selected':'' %>><%= st %></option><% }) %></select>
+  <input name="city" value="<%= query.city || '' %>" placeholder="City" style="width:110px">
+  <select name="source"><option value="">All sources</option><% sources.forEach(x => { %><option <%= query.source===x?'selected':'' %>><%= x %></option><% }) %></select>
+  <select name="assigned"><option value="">Anyone</option><% team.forEach(t => { %><option value="<%= t.id %>" <%= query.assigned==String(t.id)?'selected':'' %>><%= t.name %></option><% }) %></select>
+  <input type="date" name="from" value="<%= query.from || '' %>" title="From"><input type="date" name="to" value="<%= query.to || '' %>" title="To">
+  <button class="btn btn-p">Filter</button>
+  <a href="/admin/leads" class="btn">Reset</a>
+  <a href="/admin/leads.csv<%= qs({ page: '' }) %>" class="btn btn-g">⬇ Export CSV</a>
+</form>
+<form method="post" action="/admin/leads/bulk">
+<div class="filters">
+  <b><%= total %> leads</b>
+  <select name="action"><option value="">Bulk action…</option><% H.LEAD_STATUSES.forEach(st => { %><option value="<%= st %>">Mark as <%= st %></option><% }) %><option value="assign">Assign to…</option><% if (admin.role !== 'manager') { %><option value="delete">Delete</option><% } %></select>
+  <select name="assign_to"><option value="">(assignee)</option><% team.forEach(t => { %><option value="<%= t.id %>"><%= t.name %></option><% }) %></select>
+  <button class="btn btn-s">Apply</button>
+</div>
+<div class="tbl"><table>
+  <tr><th><input type="checkbox" id="chkAll"></th><th>#</th><th>Lead</th><th>Type / Interest</th><th>Location</th><th>Source</th><th>Status</th><th>Assigned</th><th>Received</th><th></th></tr>
+  <% leads.forEach(l => { const ph = String(l.phone || '').replace(/\D/g, ''); const wa = ph.length === 10 ? '91' + ph : ph; %>
+  <tr>
+    <td><input type="checkbox" name="ids" value="<%= l.id %>"></td>
+    <td><a href="/admin/leads/<%= l.id %>"><b><%= l.id %></b></a></td>
+    <td><a href="/admin/leads/<%= l.id %>"><b><%= l.name %></b></a><br><small><%= l.phone %><%= l.email ? ' · ' + l.email : '' %></small><% if (l.priority === 'high') { %> <span class="pill pr-high">High</span><% } %></td>
+    <td><span class="type"><%= H.LEAD_TYPES[l.type] || l.type %></span><br><small><%= l.brand_name || l.investment || '' %></small></td>
+    <td><%= l.city || '' %><br><small><%= l.state || '' %></small></td>
+    <td><small><%= l.utm_source || 'direct' %><%= l.utm_campaign ? ' / ' + l.utm_campaign : '' %><br><%= l.device %></small></td>
+    <td><span class="pill st-<%= l.status %>"><%= l.status %></span><% if (l.follow_up) { %><br><small>⏰ <%= l.follow_up %></small><% } %></td>
+    <td><small><%= l.assignee || '—' %></small></td>
+    <td><small><%= l.created_at %><br><%= H.timeAgo(l.created_at) %></small></td>
+    <td style="white-space:nowrap"><a class="btn btn-s btn-wa" href="https://wa.me/<%= wa %>" target="_blank" title="WhatsApp">WA</a> <a class="btn btn-s" href="tel:<%= l.phone %>" title="Call">📞</a></td>
+  </tr>
+  <% }) %>
+  <% if (!leads.length) { %><tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">No leads match these filters.</td></tr><% } %>
+</table></div>
+</form>
+<% const pages = Math.ceil(total / per); if (pages > 1) { %><div class="filters" style="margin-top:14px"><% for (let i = 1; i <= pages; i++) { %><a href="<%= qs({ page: i }) %>" class="btn btn-s <%= i===page?'btn-p':'' %>"><%= i %></a><% } %></div><% } %>
+<%- include('_bottom') %>

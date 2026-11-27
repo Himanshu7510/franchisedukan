@@ -1,0 +1,6 @@
+</div></div></div>
+<script>
+document.querySelectorAll('[data-confirm]').forEach(el=>el.addEventListener('submit',e=>{if(!confirm(el.dataset.confirm))e.preventDefault()}));
+document.querySelectorAll('.rte-wrap').forEach(w=>{const ed=w.querySelector('.rte'),ta=w.querySelector('textarea');w.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const c=b.dataset.cmd;if(c==='link'){const u=prompt('Link URL');if(u)document.execCommand('createLink',false,u)}else if(c==='img'){const u=prompt('Image URL');if(u)document.execCommand('insertImage',false,u)}else if(c==='html'){if(ta.style.display==='none'){ta.value=ed.innerHTML;ta.style.display='block';ed.style.display='none'}else{ed.innerHTML=ta.value;ta.style.display='none';ed.style.display='block'}}else if(c.startsWith('h')||c==='p'){document.execCommand('formatBlock',false,c)}else document.execCommand(c)}));const f=w.closest('form');f&&f.addEventListener('submit',()=>{if(ed.style.display!=='none')ta.value=ed.innerHTML})});
+const all=document.getElementById('chkAll');all&&all.addEventListener('change',()=>document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=all.checked));
+</script></body></html>

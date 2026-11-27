@@ -1,0 +1,61 @@
+<%- include('_top') %>
+<% if (hasDemo && admin.role === 'superadmin') { %>
+<div class="alert warn" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <span>⚠️ Sample brands, reviews, testimonials and listings are loaded so you can preview the design. Remove them before going live.</span>
+  <form method="post" action="/admin/demo/purge" data-confirm="Delete all sample data? This cannot be undone."><button class="btn btn-d btn-s">Remove sample data</button></form>
+</div>
+<% } %>
+<div class="grid g4">
+  <div class="card kpi"><small>Leads today</small><b><%= stats.today %></b><span><%= stats.week %> this week</span></div>
+  <div class="card kpi"><small>Last 30 days</small><b><%= stats.month %></b><span><%= stats.total %> all time</span></div>
+  <div class="card kpi"><small>Converted</small><b><%= stats.converted %></b><span><%= stats.total ? Math.round(stats.converted / stats.total * 100) : 0 %>% conversion</span></div>
+  <div class="card kpi"><small>Commission pending</small><b><%= H.money(stats.commissionPending) %></b><span><%= H.money(stats.commissionPaid) %> paid</span></div>
+</div>
+<div class="grid g21" style="margin-top:18px">
+  <div class="card">
+    <h3>Leads – last 14 days <a href="/admin/leads" class="btn btn-s">View all</a></h3>
+    <% const mx = Math.max(1, ...series.map(x => x.n)); %>
+    <div class="bars"><% series.forEach(x => { %><div style="height:<%= x.n / mx * 100 %>%" title="<%= x.d %>: <%= x.n %>"><span><%= x.n || '' %></span></div><% }) %></div>
+    <div class="bars-x"><% series.forEach(x => { %><span><%= x.d.slice(8) %></span><% }) %></div>
+  </div>
+  <div class="card">
+    <h3>Setup checklist</h3>
+    <ul class="setup">
+      <li>Email lead alerts <a href="/admin/settings/notifications" class="<%= setup.email ? 'ok' : 'no' %>"><%= setup.email ? '✔ On' : 'Set up →' %></a></li>
+      <li>WhatsApp lead alerts <a href="/admin/settings/notifications" class="<%= setup.whatsapp ? 'ok' : 'no' %>"><%= setup.whatsapp ? '✔ On' : 'Set up →' %></a></li>
+      <li>Google Analytics / GTM <a href="/admin/settings/tracking" class="<%= setup.ga ? 'ok' : 'no' %>"><%= setup.ga ? '✔ Added' : 'Add →' %></a></li>
+      <li>Meta Pixel <a href="/admin/settings/tracking" class="<%= setup.pixel ? 'ok' : 'no' %>"><%= setup.pixel ? '✔ Added' : 'Add →' %></a></li>
+      <li>Search Console <a href="/admin/settings/tracking" class="<%= setup.gsc ? 'ok' : 'no' %>"><%= setup.gsc ? '✔ Verified tag' : 'Add →' %></a></li>
+      <li>Sitemap <a href="/sitemap.xml" target="_blank" class="ok">sitemap.xml ↗</a></li>
+    </ul>
+    <h3 style="margin-top:18px">Pending approvals</h3>
+    <ul class="setup">
+      <li>Brands <a href="/admin/r/brands?status=pending"><b><%= counts.pendingBrands %></b></a></li>
+      <li>Reviews <a href="/admin/r/reviews?status=pending"><b><%= counts.pendingReviews %></b></a></li>
+      <li>Properties <a href="/admin/r/properties?status=pending"><b><%= counts.pendingProps %></b></a></li>
+      <li>Resale listings <a href="/admin/r/resales?status=pending"><b><%= counts.pendingResales %></b></a></li>
+    </ul>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:18px">
+  <% const hb = (rows, key, lbl, link) => { const m = Math.max(1, ...rows.map(r => r.n)); return rows.map(r => `<a class="hbar" href="${link(r)}"><span>${H.esc(lbl(r))}</span><span class="t"><i style="width:${r.n / m * 100}%"></i></span><b>${r.n}</b></a>`).join('') || '<p style="color:var(--muted)">No data yet</p>'; }; %>
+  <div class="card"><h3>By lead type</h3><%- hb(byType, 'type', r => H.LEAD_TYPES[r.type] || r.type, r => '/admin/leads?type=' + r.type) %></div>
+  <div class="card"><h3>By state (division) <a href="/admin/divisions" class="btn btn-s">Divisions</a></h3><%- hb(byState, 'state', r => r.state, r => '/admin/leads?state=' + encodeURIComponent(r.state)) %></div>
+  <div class="card"><h3>By source (UTM / referrer)</h3><%- hb(bySource, 'src', r => r.src, r => '/admin/leads?source=' + encodeURIComponent(r.src)) %></div>
+</div>
+<div class="grid g21" style="margin-top:18px">
+  <div class="card" style="padding:0;overflow:hidden">
+    <h3 style="padding:18px 20px 0">Recent leads</h3>
+    <div class="tbl" style="border:0;border-radius:0"><table>
+      <tr><th>#</th><th>Name</th><th>Type</th><th>Location</th><th>Status</th><th>When</th></tr>
+      <% recent.forEach(l => { %><tr onclick="location='/admin/leads/<%= l.id %>'" style="cursor:pointer"><td><%= l.id %></td><td><b><%= l.name %></b><br><small><%= l.phone %></small></td><td><span class="type"><%= H.LEAD_TYPES[l.type] || l.type %></span><% if (l.brand_name) { %><br><small><%= l.brand_name %></small><% } %></td><td><%= [l.city, l.state].filter(Boolean).join(', ') %></td><td><span class="pill st-<%= l.status %>"><%= l.status %></span></td><td><small><%= H.timeAgo(l.created_at) %></small></td></tr><% }) %>
+      <% if (!recent.length) { %><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No leads yet. They'll appear here as soon as someone fills a form.</td></tr><% } %>
+    </table></div>
+  </div>
+  <div class="card"><h3>Top brands by leads</h3>
+    <% topBrands.forEach(b => { %><div class="hbar" style="grid-template-columns:1fr 60px 60px"><a href="/franchise/<%= b.slug %>" target="_blank"><%= b.name %></a><small><%= b.views %> views</small><b><%= b.leads %> leads</b></div><% }) %>
+    <h3 style="margin-top:18px">Pipeline</h3>
+    <% H.LEAD_STATUSES.forEach(st => { const r = byStatus.find(x => x.status === st); %><a class="hbar" style="grid-template-columns:1fr 40px" href="/admin/leads?status=<%= st %>"><span class="pill st-<%= st %>" style="justify-self:start"><%= st %></span><b><%= r ? r.n : 0 %></b></a><% }) %>
+  </div>
+</div>
+<%- include('_bottom') %>

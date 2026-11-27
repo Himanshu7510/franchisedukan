@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+<% const TYPES = ['Shop','Showroom','Kiosk','Commercial Space','Food Court','Office','Warehouse','Land / Plot']; %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Property on Lease</div>
+    <h1>Commercial Property <span class="text-gold">On Lease</span></h1>
+    <p>Shops, kiosks and commercial spaces for franchise outlets — state-wise and city-wise. Own a property? List it free, get it leased to a franchise brand and earn commission.</p>
+    <div class="hero-cta" style="margin-top:24px"><a href="#listings" class="btn btn-gold">Find a property</a><a href="#list" class="btn btn-ghost">List my property</a></div>
+  </div>
+</section>
+<section class="section" id="listings" style="padding-top:60px">
+  <div class="container">
+    <form class="toolbar" method="get" action="/property-on-lease#listings">
+      <b><%= properties.length %> properties available</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select name="type"><option value="">All types</option><% TYPES.forEach(t => { %><option <%= query.type===t?'selected':'' %>><%= t %></option><% }) %></select>
+        <select name="state"><option value="">All states</option><% H.STATES.forEach(st => { %><option <%= query.state===st?'selected':'' %>><%= st %></option><% }) %></select>
+        <input name="city" value="<%= query.city || '' %>" placeholder="City" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--line)">
+        <button class="btn btn-navy btn-sm">Filter</button>
+      </div>
+    </form>
+    <% if (cities.length) { %><div class="chips" style="margin-bottom:24px"><% cities.forEach(c => { %><a class="chip" href="/property-on-lease?state=<%= encodeURIComponent(c.state) %>&city=<%= encodeURIComponent(c.city) %>#listings">📍 <%= c.city %> (<%= c.n %>)</a><% }) %></div><% } %>
+    <% if (properties.length) { %>
+    <div class="cards stagger">
+      <% properties.forEach(p => { %>
+      <a href="/property/<%= p.slug %>" class="lcard">
+        <div class="lc-img"><% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy"><% } else { %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><% } %><div class="badges"><% if (p.featured) { %><span class="badge gold">★ Featured</span><% } %><span class="badge"><%= p.type %></span></div></div>
+        <div class="lc-body">
+          <h3><%= p.title %></h3>
+          <div class="loc">📍 <%= [p.locality, p.city, p.state].filter(Boolean).join(', ') %></div>
+          <div class="price"><%= H.inr(p.rent) %> <small>/ month</small></div>
+          <div class="kv"><div>Area<b><%= p.area_sqft || '—' %> sqft</b></div><div>Floor<b><%= p.floor || '—' %></b></div><div>Deposit<b><%= H.money(p.deposit) %></b></div></div>
+          <% if (p.suitable_for) { %><div class="chips" style="margin-top:12px"><% p.suitable_for.split(',').slice(0,3).forEach(x => { %><span class="chip"><%= x.trim() %></span><% }) %></div><% } %>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else { %><div class="empty">No properties in this location yet. <button class="btn btn-gold btn-sm" data-enquire data-type="property_enquiry" data-title="Find me a property">Request a property</button></div><% } %>
+  </div>
+</section>
+<section class="section bg-cream" id="list">
+  <div class="container" style="display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start" id="pr-grid">
+    <div class="reveal">
+      <span class="eyebrow">For property owners & brokers</span>
+      <h2 style="margin:8px 0 18px">List Your Property & Earn</h2>
+      <p class="muted">Franchise brands on our platform are constantly looking for good locations. List your shop or commercial space and we'll match it with the right brand.</p>
+      <ul class="checks"><li>Free listing</li><li>Matched with franchise brands expanding in your city</li><li>Long-term, reliable tenants</li><li>Brokers & partners earn commission: <%= s.commission_property_pct %></li></ul>
+    </div>
+    <div class="form-card reveal d2">
+      <h3 style="margin-bottom:16px">Property Details</h3>
+      <form action="/property-on-lease" method="post" enctype="multipart/form-data" data-ajax>
+        <div class="form-grid">
+          <div class="field"><label>Property type <i>*</i></label><select name="ptype" required><% TYPES.forEach(t => { %><option><%= t %></option><% }) %></select></div>
+          <div class="field"><label>Area (sqft) <i>*</i></label><input name="area_sqft" type="number" min="0" required></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field"><label>Locality / Area</label><input name="locality"></div>
+          <div class="field"><label>Floor</label><select name="floor"><option>Ground</option><option>First</option><option>Second</option><option>Third+</option><option>Basement</option></select></div>
+          <div class="field"><label>Expected rent (₹/month) <i>*</i></label><input name="rent" type="number" min="0" required></div>
+          <div class="field"><label>Security deposit (₹)</label><input name="deposit" type="number" min="0"></div>
+          <div class="field"><label>Frontage</label><input name="frontage" placeholder="e.g. 20 ft"></div>
+          <div class="field"><label>Suitable for</label><input name="suitable_for" placeholder="e.g. Cafe, Salon, Retail"></div>
+          <div class="field full"><label>Full address</label><input name="address"></div>
+          <div class="field full"><label>Description</label><textarea name="message"></textarea></div>
+          <div class="field full"><label>Photo</label><input type="file" name="image" accept="image/*"></div>
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>I am</label><select name="lister_type"><option>Owner</option><option>Broker / Partner</option></select></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">List My Property</button>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media(max-width:1080px){#pr-grid{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/footer') %>

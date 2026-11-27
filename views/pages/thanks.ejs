@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<script>document.body.dataset.conversion = <%- JSON.stringify(type) %>;</script>
+<% const msgs = { list_brand: 'Your brand has been submitted. Our team will verify and publish it within 48 hours.', loan: 'Your loan request is received. Our loan advisor will call you shortly.', resell: 'Your outlet listing is under review. We will contact you soon.', property_listing: 'Your property is submitted for review. We will match it with franchise brands.', investor_referral: 'Thanks for the referral! We will keep you updated on its progress.', property_referral: 'Thanks for sharing the property! We will update you on its progress.' }; %>
+<section class="section" style="min-height:60vh;display:grid;place-items:center"><div class="container center reveal">
+<div style="width:110px;height:110px;border-radius:50%;background:#DCFCE7;color:var(--green);display:grid;place-items:center;margin:0 auto 26px;font-size:3.4rem;animation:pulse 2s infinite">✓</div>
+<h1 style="font-size:clamp(2.4rem,5vw,3.6rem)">Thank You!</h1>
+<p class="muted" style="max-width:560px;margin:14px auto 30px;font-size:1.1rem"><%= msgs[type] || 'We have received your details. Our franchise expert will contact you within 24 hours.' %></p>
+<div class="hero-cta" style="justify-content:center"><a href="/franchises" class="btn btn-navy">Explore Franchises</a><a href="https://wa.me/<%= s.whatsapp_number %>" class="btn btn-wa" target="_blank" rel="noopener" data-wa>Chat on WhatsApp</a></div>
+</div></section>
+<%- include('../partials/footer') %>

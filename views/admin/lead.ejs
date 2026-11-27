@@ -1,0 +1,65 @@
+<%- include('_top') %>
+<% const ph = String(lead.phone || '').replace(/\D/g, ''); const wa = ph.length === 10 ? '91' + ph : ph;
+   const waText = encodeURIComponent(`Hi ${lead.name || ''}, thank you for your ${H.LEAD_TYPES[lead.type] || 'enquiry'} on ${s.site_name}${lead.brand_name ? ' for ' + lead.brand_name : ''}. I'm calling from our franchise team — when is a good time to talk?`); %>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+  <a href="/admin/leads" class="btn">← Back</a>
+  <a href="tel:<%= lead.phone %>" class="btn btn-p">📞 Call <%= lead.phone %></a>
+  <a href="https://wa.me/<%= wa %>?text=<%= waText %>" target="_blank" class="btn btn-wa">💬 WhatsApp</a>
+  <% if (lead.email) { %><a href="mailto:<%= lead.email %>" class="btn">✉ Email</a><% } %>
+  <form method="post" action="/admin/leads/<%= lead.id %>/resend" style="display:inline"><button class="btn">🔔 Re-send alerts</button></form>
+  <% if (admin.role !== 'manager') { %><form method="post" action="/admin/leads/<%= lead.id %>/delete" data-confirm="Delete this lead?" style="display:inline;margin-left:auto"><button class="btn btn-d">Delete</button></form><% } %>
+</div>
+<div class="grid g21">
+  <div>
+    <div class="card">
+      <h3><span><%= lead.name %> <span class="type"><%= H.LEAD_TYPES[lead.type] || lead.type %></span></span><span class="pill st-<%= lead.status %>"><%= lead.status %></span></h3>
+      <dl class="dl">
+        <dt>Phone</dt><dd><%= lead.phone %></dd>
+        <dt>Email</dt><dd><%= lead.email || '—' %></dd>
+        <dt>Location</dt><dd><%= [lead.city, lead.state].filter(Boolean).join(', ') || '—' %></dd>
+        <% if (lead.brand_name) { %><dt>Brand</dt><dd><a href="/franchise/<%= lead.brand_slug %>" target="_blank"><%= lead.brand_name %> ↗</a></dd><% } %>
+        <% if (lead.property_title) { %><dt>Property</dt><dd><a href="/property/<%= lead.property_slug %>" target="_blank"><%= lead.property_title %> ↗</a> · <a href="/admin/r/properties/<%= lead.property_id %>">edit</a></dd><% } %>
+        <% if (lead.resale_title) { %><dt>Resale listing</dt><dd><a href="/resale/<%= lead.resale_slug %>" target="_blank"><%= lead.resale_title %> ↗</a> · <a href="/admin/r/resales/<%= lead.resale_id %>">edit</a></dd><% } %>
+        <% if (lead.type === 'list_brand' && lead.brand_id) { %><dt>Brand listing</dt><dd><a href="/admin/r/brands/<%= lead.brand_id %>">Review & approve brand →</a></dd><% } %>
+        <% if (lead.investment) { %><dt>Investment</dt><dd><%= lead.investment %></dd><% } %>
+        <% if (lead.message) { %><dt>Message</dt><dd><%= lead.message %></dd><% } %>
+        <% Object.entries(data).forEach(([k, v]) => { %><dt><%= k.replace(/_/g, ' ') %></dt><dd><%= v %></dd><% }) %>
+        <% if (lead.referrer_name) { %><dt>Referred by</dt><dd><%= lead.referrer_name %> · <%= lead.referrer_phone %></dd><% } %>
+        <dt>Received</dt><dd><%= lead.created_at %> (<%= H.timeAgo(lead.created_at) %>)</dd>
+      </dl>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Lead source tracking</h3>
+      <dl class="dl">
+        <dt>UTM source</dt><dd><%= lead.utm_source || '—' %></dd><dt>UTM medium</dt><dd><%= lead.utm_medium || '—' %></dd><dt>UTM campaign</dt><dd><%= lead.utm_campaign || '—' %></dd>
+        <dt>UTM term / content</dt><dd><%= [lead.utm_term, lead.utm_content].filter(Boolean).join(' / ') || '—' %></dd>
+        <dt>Google click ID</dt><dd><%= lead.gclid || '—' %></dd><dt>Facebook click ID</dt><dd><%= lead.fbclid || '—' %></dd>
+        <dt>Referrer</dt><dd><%= lead.referrer || '—' %></dd><dt>Landing page</dt><dd><%= lead.landing_page || '—' %></dd><dt>Form page</dt><dd><%= lead.page_url || '—' %></dd>
+        <dt>Device / IP</dt><dd><%= lead.device %> · <%= lead.ip %></dd>
+      </dl>
+    </div>
+    <div class="card" style="margin-top:18px"><h3>Notification log</h3>
+      <% notifs.forEach(n => { %><div class="note"><span class="pill <%= n.status==='sent'?'st-approved':n.status==='failed'?'st-lost':'st-na' %>"><%= n.status %></span> <b><%= n.channel %></b> → <%= n.recipient %> <small><%= n.created_at %></small><% if (n.status !== 'sent') { %><br><small><%= n.response %></small><% } %></div><% }) %>
+      <% if (!notifs.length) { %><p style="color:var(--muted)">No notifications sent. Enable them in <a href="/admin/settings/notifications" style="text-decoration:underline">WhatsApp & Email settings</a>.</p><% } %>
+    </div>
+  </div>
+  <div>
+    <form class="card" method="post" action="/admin/leads/<%= lead.id %>">
+      <h3>Update lead</h3>
+      <div class="field"><label>Status</label><select name="status"><% H.LEAD_STATUSES.forEach(st => { %><option <%= lead.status===st?'selected':'' %>><%= st %></option><% }) %></select></div>
+      <div class="field"><label>Priority</label><select name="priority"><% ['high','normal','low'].forEach(p => { %><option <%= lead.priority===p?'selected':'' %>><%= p %></option><% }) %></select></div>
+      <div class="field"><label>Assign to</label><select name="assigned_to"><option value="">Unassigned</option><% team.forEach(t => { %><option value="<%= t.id %>" <%= lead.assigned_to===t.id?'selected':'' %>><%= t.name %> (<%= t.role %><%= t.state ? ': ' + t.state : '' %>)</option><% }) %></select></div>
+      <div class="field"><label>Next follow-up</label><input type="date" name="follow_up" value="<%= lead.follow_up || '' %>"></div>
+      <div class="field"><label>Commission / success fee (₹)</label><input type="number" name="commission_amount" value="<%= lead.commission_amount || 0 %>"></div>
+      <div class="field"><label>Commission status</label><select name="commission_status"><% [['na','Not applicable'],['pending','Pending'],['approved','Approved'],['paid','Paid']].forEach(([v,l]) => { %><option value="<%= v %>" <%= lead.commission_status===v?'selected':'' %>><%= l %></option><% }) %></select></div>
+      <div class="field"><label>Add note</label><textarea name="note" placeholder="Call summary, next steps…"></textarea></div>
+      <button class="btn btn-p" style="width:100%;justify-content:center">Save</button>
+    </form>
+    <div class="card" style="margin-top:18px"><h3>Activity</h3>
+      <% notes.forEach(n => { %><div class="note"><%= n.note %><br><small><%= n.admin_name %> · <%= n.created_at %></small></div><% }) %>
+      <% if (!notes.length) { %><p style="color:var(--muted)">No activity yet.</p><% } %>
+    </div>
+    <% if (dupes.length) { %><div class="card" style="margin-top:18px"><h3>Other leads from this number</h3><% dupes.forEach(d => { %><div class="note"><a href="/admin/leads/<%= d.id %>">#<%= d.id %> <%= H.LEAD_TYPES[d.type] || d.type %></a> <span class="pill st-<%= d.status %>"><%= d.status %></span><br><small><%= d.created_at %></small></div><% }) %></div><% } %>
+  </div>
+</div>
+<%- include('_bottom') %>

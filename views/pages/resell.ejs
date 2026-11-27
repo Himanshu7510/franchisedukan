@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Resell Franchise</div>
+    <h1>Resell <span class="text-gold">Franchise</span> Marketplace</h1>
+    <p>Buy a running franchise outlet with existing customers and revenue — or sell your outlet to verified investors quickly and confidentially.</p>
+    <div class="hero-cta" style="margin-top:24px"><a href="#listings" class="btn btn-gold">Buy a running outlet</a><a href="#sell" class="btn btn-ghost">Sell my franchise</a></div>
+  </div>
+</section>
+<section class="section" id="listings" style="padding-top:60px">
+  <div class="container">
+    <form class="toolbar" method="get" action="/resell-franchise#listings">
+      <b><%= resales.length %> outlets for sale</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select name="state"><option value="">All states</option><% H.STATES.forEach(st => { %><option <%= query.state===st?'selected':'' %>><%= st %></option><% }) %></select>
+        <input name="city" value="<%= query.city || '' %>" placeholder="City" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--line)">
+        <button class="btn btn-navy btn-sm">Filter</button>
+      </div>
+    </form>
+    <% if (resales.length) { %>
+    <div class="cards stagger">
+      <% resales.forEach(r => { %>
+      <a href="/resale/<%= r.slug %>" class="lcard">
+        <div class="lc-img"><% if (r.image) { %><img src="<%= r.image %>" alt="<%= r.title %>" loading="lazy"><% } else { %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9 5 4h14l2 5M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg><% } %><div class="badges"><% if (r.featured) { %><span class="badge gold">★ Featured</span><% } %><span class="badge"><%= r.brand_name %></span></div></div>
+        <div class="lc-body">
+          <h3><%= r.title %></h3>
+          <div class="loc">📍 <%= [r.locality, r.city, r.state].filter(Boolean).join(', ') %></div>
+          <div class="price"><%= H.money(r.asking_price) %> <small>asking price</small></div>
+          <div class="kv"><div>Revenue<b><%= H.money(r.monthly_revenue) %>/mo</b></div><div>Profit<b><%= H.money(r.monthly_profit) %>/mo</b></div><div>Since<b><%= r.running_since || '—' %></b></div></div>
+          <span class="btn btn-outline btn-sm" style="margin-top:14px">View details</span>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else { %><div class="empty">No outlets listed in this location yet.</div><% } %>
+  </div>
+</section>
+<section class="section bg-cream" id="sell">
+  <div class="container" style="display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start" id="rs-grid">
+    <div class="reveal">
+      <span class="eyebrow">Sell your outlet</span>
+      <h2 style="margin:8px 0 18px">Get The Best Price For Your Running Franchise</h2>
+      <ul class="checks"><li>Free listing for sellers</li><li>Promoted to verified investors in your city</li><li>Confidential — contact details never shown publicly</li><li>Help with brand transfer approval & paperwork</li></ul>
+    </div>
+    <div class="form-card reveal d2">
+      <h3 style="margin-bottom:16px">Outlet Details</h3>
+      <form action="/resell-franchise" method="post" enctype="multipart/form-data" data-ajax>
+        <div class="form-grid">
+          <div class="field"><label>Brand name <i>*</i></label><input name="brand_name" required></div>
+          <div class="field"><label>Running since (year)</label><input name="running_since" type="number" min="1990" max="2100"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field"><label>Locality</label><input name="locality"></div>
+          <div class="field"><label>Area (sqft)</label><input name="area_sqft" type="number" min="0"></div>
+          <div class="field"><label>Asking price (₹) <i>*</i></label><input name="asking_price" type="number" min="0" required></div>
+          <div class="field"><label>Monthly revenue (₹)</label><input name="monthly_revenue" type="number" min="0"></div>
+          <div class="field"><label>Monthly profit (₹)</label><input name="monthly_profit" type="number" min="0"></div>
+          <div class="field"><label>Reason for selling</label><input name="reason"></div>
+          <div class="field full"><label>Description</label><textarea name="message"></textarea></div>
+          <div class="field full"><label>Outlet photo</label><input type="file" name="image" accept="image/*"></div>
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field full"><label>Email</label><input name="email" type="email"></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">List My Outlet For Sale</button>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media(max-width:1080px){#rs-grid{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/footer') %>

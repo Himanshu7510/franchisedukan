@@ -1,0 +1,6 @@
+<%- include('_top') %>
+<div class="tbl"><table><tr><th>When</th><th>Lead</th><th>Channel</th><th>To</th><th>Status</th><th>Response</th></tr>
+<% rows.forEach(n => { %><tr><td><small><%= n.created_at %></small></td><td><% if (n.lead_id) { %><a href="/admin/leads/<%= n.lead_id %>">#<%= n.lead_id %></a><% } else { %>test<% } %></td><td><%= n.channel %></td><td><%= n.recipient %></td><td><span class="pill <%= n.status==='sent'?'st-approved':n.status==='failed'?'st-lost':'st-na' %>"><%= n.status %></span></td><td><small style="word-break:break-all"><%= String(n.response||'').slice(0,200) %></small></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No notifications yet</td></tr><% } %>
+</table></div>
+<%- include('_bottom') %>

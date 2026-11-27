@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title><%= typeof title !== 'undefined' ? title : 'Admin' %> · <%= s.site_name %> Admin</title>
+<link rel="icon" href="<%= s.favicon %>"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css?v=3"></head>
+<body><div class="layout">
+<aside class="side" id="side">
+  <a href="/admin" class="brand"><img src="<%= s.logo_light %>" alt="<%= s.site_name %>"></a>
+  <% const on = p => path === p || (p !== '/' && path.startsWith(p)) ? 'on' : ''; const mgr = admin.role === 'manager'; %>
+  <a href="/admin" class="<%= path==='/'?'on':'' %>">📊 Dashboard</a>
+  <h6>Leads</h6>
+  <a href="/admin/leads" class="<%= on('/leads') %>">📥 All Leads <% if (counts.newLeads) { %><span class="cnt"><%= counts.newLeads %></span><% } %></a>
+  <a href="/admin/leads?followup=due">⏰ Follow-ups due</a>
+  <a href="/admin/divisions" class="<%= on('/divisions') %>">🗺️ Divisions (State/City)</a>
+  <a href="/admin/commissions" class="<%= on('/commissions') %>">💰 Commissions</a>
+  <% if (!mgr) { %>
+  <h6>Marketplace</h6>
+  <a href="/admin/r/brands" class="<%= on('/r/brands') %>">🏷️ Brands <% if (counts.pendingBrands) { %><span class="cnt"><%= counts.pendingBrands %></span><% } %></a>
+  <a href="/admin/r/reviews" class="<%= on('/r/reviews') %>">⭐ Ratings & Reviews <% if (counts.pendingReviews) { %><span class="cnt"><%= counts.pendingReviews %></span><% } %></a>
+  <a href="/admin/r/properties" class="<%= on('/r/properties') %>">🏬 Property Lease <% if (counts.pendingProps) { %><span class="cnt"><%= counts.pendingProps %></span><% } %></a>
+  <a href="/admin/r/resales" class="<%= on('/r/resales') %>">🔁 Resale Listings <% if (counts.pendingResales) { %><span class="cnt"><%= counts.pendingResales %></span><% } %></a>
+  <a href="/admin/r/categories" class="<%= on('/r/categories') %>">🗂️ Categories</a>
+  <a href="/admin/r/lenders" class="<%= on('/r/lenders') %>">🏦 Loan Partners</a>
+  <h6>Content</h6>
+  <a href="/admin/settings/home" class="<%= on('/settings/home') %>">🏠 Home Page Content</a>
+  <a href="/admin/r/testimonials" class="<%= on('/r/testimonials') %>">💬 Testimonials</a>
+  <a href="/admin/r/faqs" class="<%= on('/r/faqs') %>">❓ FAQs</a>
+  <a href="/admin/r/posts" class="<%= on('/r/posts') %>">📰 Blog</a>
+  <a href="/admin/r/pages" class="<%= on('/r/pages') %>">📄 Pages</a>
+  <h6>Settings</h6>
+  <a href="/admin/settings/general" class="<%= on('/settings/general') %>">⚙️ General & Logo</a>
+  <a href="/admin/settings/seo" class="<%= on('/settings/seo') %>">🔍 SEO</a>
+  <a href="/admin/settings/tracking" class="<%= on('/settings/tracking') %>">📈 Analytics & Pixel</a>
+  <a href="/admin/settings/notifications" class="<%= on('/settings/notifications') %>">🔔 WhatsApp & Email</a>
+  <a href="/admin/settings/social" class="<%= on('/settings/social') %>">🌐 Social Links</a>
+  <a href="/admin/notifications" class="<%= on('/notifications') %>">📜 Notification Log</a>
+  <% if (admin.role === 'superadmin') { %><a href="/admin/r/admins" class="<%= on('/r/admins') %>">👥 Team & Managers</a><% } %>
+  <% } %>
+  <h6>Account</h6>
+  <a href="/admin/profile">🔑 Change Password</a>
+  <a href="/" target="_blank">↗ View Website</a>
+  <a href="/admin/logout">⏻ Logout</a>
+</aside>
+<div class="main">
+<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1><%= typeof title !== 'undefined' ? title : '' %></h1></div><div class="u"><span>👤 <%= admin.name %> · <%= admin.role %><%= admin.role==='manager' && admin.state ? ' (' + admin.state + ')' : '' %></span></div></div>
+<div class="content">
+<% if (flash) { %><div class="alert <%= flash.type %>"><%= flash.msg %></div><% } %>

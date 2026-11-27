@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / List Your Brand</div>
+    <span class="badge gold" style="margin-bottom:14px">100% FREE LISTING</span>
+    <h1>List Your Franchise Brand <span class="text-gold">Free</span></h1>
+    <p>Reach serious investors across India. No listing fee, no monthly charges — we earn only when your franchise is sold (<%= s.pricing_brand_fee.toLowerCase() %>).</p>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container" style="display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start" id="lb-grid">
+    <div>
+      <div class="reveal">
+        <span class="eyebrow">Why list with us</span>
+        <h2 style="margin:8px 0 20px">Grow Faster With Qualified Leads</h2>
+        <ul class="checks" style="margin-top:0">
+          <li>Free brand page with SEO</li>
+          <li>State-wise & city-wise investor leads</li>
+          <li>Instant lead alerts on WhatsApp & email</li>
+          <li>Showcase ratings, success rate & growth</li>
+          <li>Featured & verified badges</li>
+          <li>Dedicated franchise consultant</li>
+          <li>Pay success fee only on closed deals</li>
+        </ul>
+      </div>
+      <div class="price-card dark reveal" style="padding:28px">
+        <h3>Our Commercials</h3>
+        <div class="fee" style="font-size:2rem">Listing: ₹0</div>
+        <p><%= s.pricing_brand_text %></p>
+      </div>
+      <% if (faqs.length) { %><div class="faq reveal" style="margin-top:30px"><% faqs.forEach(f => { %><details><summary><%= f.question %></summary><p><%= f.answer %></p></details><% }) %></div><% } %>
+    </div>
+    <div class="form-card reveal d2">
+      <h3>Brand Details</h3>
+      <p class="muted" style="font-size:.9rem;margin-bottom:20px">Takes less than 5 minutes. Our team will verify and publish your listing within 48 hours.</p>
+      <form action="/list-your-brand" method="post" enctype="multipart/form-data" data-ajax>
+        <div class="form-grid">
+          <div class="field"><label>Brand name <i>*</i></label><input name="brand_name" required maxlength="120"></div>
+          <div class="field"><label>Category <i>*</i></label><select name="category_id" required><option value="">Select</option><% navCategories.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select></div>
+          <div class="field full"><label>Tagline</label><input name="tagline" placeholder="e.g. Premium tea kiosk chain"></div>
+          <div class="field"><label>Min investment (₹ Lakhs) <i>*</i></label><input name="investment_min" type="number" step="0.1" min="0" required></div>
+          <div class="field"><label>Max investment (₹ Lakhs)</label><input name="investment_max" type="number" step="0.1" min="0"></div>
+          <div class="field"><label>Franchise fee (₹ Lakhs)</label><input name="franchise_fee" type="number" step="0.1" min="0"></div>
+          <div class="field"><label>Royalty</label><input name="royalty" placeholder="e.g. 5% of sales"></div>
+          <div class="field"><label>Area min (sqft)</label><input name="area_min" type="number" min="0"></div>
+          <div class="field"><label>Area max (sqft)</label><input name="area_max" type="number" min="0"></div>
+          <div class="field"><label>Current outlets</label><input name="outlets" type="number" min="0"></div>
+          <div class="field"><label>Cities present</label><input name="cities_count" type="number" min="0"></div>
+          <div class="field"><label>Established year</label><input name="established" type="number" min="1900" max="2100"></div>
+          <div class="field"><label>Franchise model</label><select name="model"><option>FOFO</option><option>FOCO</option><option>COCO</option><option>Both</option></select></div>
+          <div class="field full"><label>States you want to expand in</label><input name="states_served" placeholder="e.g. Chhattisgarh, MP, Maharashtra or Pan India"></div>
+          <div class="field full"><label>About your brand</label><textarea name="description" rows="4"></textarea></div>
+          <div class="field full"><label>Brand logo</label><input type="file" name="logo" accept="image/*"></div>
+          <div class="field full" style="border-top:1px dashed var(--line);padding-top:14px"><b>Contact person</b></div>
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile / WhatsApp <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email <i>*</i></label><input name="email" type="email" required></div>
+          <div class="field"><label>Website</label><input name="website_link" type="url" placeholder="https://"></div>
+          <div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City</label><input name="city"></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:18px">Submit Brand for Free Listing →</button>
+        <p class="form-note">By submitting you agree to our <a href="/page/terms" style="text-decoration:underline">Terms</a>. Success fee applies only on closed franchise deals.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media(max-width:1080px){#lb-grid{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/footer') %>

@@ -1,0 +1,37 @@
+<%- include('../partials/header', { schema: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: brands.slice(0, 30).map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: (s.site_url || '') + '/franchise/' + b.slug, name: b.name })) } }) %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Franchises<%= cat ? ' / ' + cat.name : '' %></div>
+    <h1><%= cat ? cat.name + ' Franchises' : 'Franchise Opportunities' %></h1>
+    <p>Compare <%= brands.length %> brands by investment, ratings, success rate and growth — enquire free with any brand.</p>
+  </div>
+</section>
+<section class="section" style="padding-top:50px">
+  <div class="container list-layout">
+    <form class="filters" method="get" action="/franchises" id="filterForm">
+      <h4>Search</h4><div class="field"><input name="q" value="<%= query.q || '' %>" placeholder="Brand or keyword"></div>
+      <h4>Category</h4><div class="field"><select name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>" <%= query.category===c.slug?'selected':'' %>><%= c.name %></option><% }) %></select></div>
+      <h4>Investment</h4><div class="field"><select name="investment"><option value="">Any budget</option><% H.INVESTMENT_RANGES.forEach(r => { %><option value="<%= r.key %>" <%= query.investment===r.key?'selected':'' %>><%= r.label %></option><% }) %></select></div>
+      <h4>State</h4><div class="field"><select name="state"><option value="">All India</option><% H.STATES.forEach(st => { %><option <%= query.state===st?'selected':'' %>><%= st %></option><% }) %></select></div>
+      <h4>Model</h4><div class="radio-pills"><% ['','FOFO','FOCO','Both'].forEach(m => { %><label><input type="radio" name="model" value="<%= m %>" <%= (query.model||'')===m?'checked':'' %>><span><%= m || 'Any' %></span></label><% }) %></div>
+      <input type="hidden" name="sort" value="<%= query.sort || '' %>">
+      <button class="btn btn-navy btn-block" style="margin-top:20px">Apply Filters</button>
+      <a href="/franchises" class="btn btn-block" style="margin-top:6px;font-size:.85rem">Reset</a>
+    </form>
+    <div>
+      <div class="toolbar">
+        <b><%= brands.length %> brands found</b>
+        <select onchange="const f=document.getElementById('filterForm');f.sort.value=this.value;f.submit()" aria-label="Sort">
+          <% [['','Recommended'],['rating','Highest rated'],['success','Highest success rate'],['outlets','Most outlets'],['low','Investment: Low to High'],['high','Investment: High to Low'],['new','Newest']].forEach(([v,l]) => { %><option value="<%= v %>" <%= (query.sort||'')===v?'selected':'' %>><%= l %></option><% }) %>
+        </select>
+      </div>
+      <% if (brands.length) { %>
+      <div class="cards"><% brands.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %></div>
+      <% } else { %>
+      <div class="empty"><h3>No brands match your filters</h3><p>Tell us what you're looking for and we'll find the right brand for you.</p><button class="btn btn-gold" style="margin-top:16px" data-enquire data-type="expert" data-title="Find me a franchise">Get Expert Help</button></div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('_top') %>
+<form class="filters" method="get">
+  <input name="q" value="<%= query.q || '' %>" placeholder="Search…">
+  <% (r.filters || []).forEach(f => { const def = r.fields.find(x => x.name === f); if (!def) return; const opts = typeof def.options === 'function' ? def.options() : def.options; %>
+    <select name="<%= f %>"><option value="">All <%= def.label.toLowerCase() %></option><% (opts||[]).forEach(([v, l]) => { %><option value="<%= v %>" <%= String(query[f])===String(v)?'selected':'' %>><%= l %></option><% }) %></select>
+  <% }) %>
+  <button class="btn btn-p">Filter</button>
+  <a href="/admin/r/<%= resKey %>/new" class="btn btn-g" style="margin-left:auto">+ Add <%= r.singular %></a>
+</form>
+<div class="tbl"><table>
+  <tr><% r.list.forEach(([k, l]) => { %><th><%= l === 'image' ? '' : l %></th><% }) %><th style="width:1%"></th></tr>
+  <% rows.forEach(row => { %><tr>
+    <% r.list.forEach(([k, l, t]) => { let v = row[k]; %><td>
+      <% if (l === 'image') { %><% if (v) { %><img class="thumb" src="<%= v %>" alt=""><% } else { %><div class="thumb"></div><% } %>
+      <% } else if (t === 'bool') { %><form method="post" action="/admin/r/<%= resKey %>/<%= row.id %>/status" style="display:inline"><input type="hidden" name="toggle" value="<%= k %>"><button class="btn btn-s" title="Toggle"><%= v ? '✅' : '—' %></button></form>
+      <% } else if (t === 'status') { %><span class="pill st-<%= v %>"><%= v %></span>
+      <% } else if (t === 'stars') { %><span style="color:#F2B53A"><%= '★'.repeat(v || 0) %></span>
+      <% } else if (t === 'inr') { %><%= H.inr(v) %>
+      <% } else if (t === 'short') { %><small><%= String(v || '').slice(0, 70) %></small>
+      <% } else if (t === 'date') { %><small><%= String(v || '').slice(0, 10) %></small>
+      <% } else if (lk[k]) { %><%= lk[k][v] || '—' %>
+      <% } else if (k === r.list.find(x => x[1] !== 'image')[0]) { %><a href="/admin/r/<%= resKey %>/<%= row.id %>"><b><%= v %></b></a>
+      <% } else { %><%= v === null || v === undefined ? '—' : v %><% } %>
+    </td><% }) %>
+    <td style="white-space:nowrap">
+      <% if (row.status === 'pending') { %><form method="post" action="/admin/r/<%= resKey %>/<%= row.id %>/status" style="display:inline"><input type="hidden" name="status" value="approved"><button class="btn btn-s btn-g">Approve</button></form><% } %>
+      <a href="/admin/r/<%= resKey %>/<%= row.id %>" class="btn btn-s">Edit</a>
+      <% if (r.view && row.slug) { %><a href="<%= r.view(row) %>" target="_blank" class="btn btn-s">↗</a><% } %>
+      <form method="post" action="/admin/r/<%= resKey %>/<%= row.id %>/delete" data-confirm="Delete this <%= r.singular.toLowerCase() %>?" style="display:inline"><button class="btn btn-s btn-d">✕</button></form>
+    </td>
+  </tr><% }) %>
+  <% if (!rows.length) { %><tr><td colspan="<%= r.list.length + 1 %>" style="text-align:center;padding:40px;color:var(--muted)">Nothing here yet. <a href="/admin/r/<%= resKey %>/new" style="text-decoration:underline">Add the first one</a>.</td></tr><% } %>
+</table></div>
+<%- include('_bottom') %>

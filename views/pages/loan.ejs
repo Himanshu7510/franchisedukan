@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Franchise Loan</div>
+    <h1><%= s.loan_title %></h1>
+    <p><%= s.loan_text %></p>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start" id="loan-grid">
+    <div>
+      <div class="cards stagger" style="grid-template-columns:1fr">
+        <% lenders.forEach(l => { %>
+        <div class="panel" style="margin:0;display:flex;gap:18px;align-items:flex-start">
+          <div class="ico" style="width:54px;height:54px;border-radius:14px;background:var(--navy);color:var(--gold-2);display:grid;place-items:center;flex:none;font-size:1.4rem"><% if (l.logo) { %><img src="<%= l.logo %>" alt="<%= l.name %>"><% } else { %>₹<% } %></div>
+          <div><h3><%= l.name %></h3><div class="chips" style="margin:8px 0"><span class="chip">📈 <%= l.rate %></span><span class="chip">💰 <%= l.max_amount %></span><span class="chip">⏱ <%= l.tenure %></span></div><p class="muted" style="font-size:.9rem"><%= (l.features || '').split('|').join(' • ') %></p></div>
+        </div>
+        <% }) %>
+      </div>
+      <div class="emi reveal" data-emi style="margin-top:24px">
+        <h3 style="margin-bottom:18px">EMI Calculator</h3>
+        <div class="row"><label>Loan amount <b data-o="amount"></b></label><input type="range" name="emi_amount" min="1" max="50" value="10"></div>
+        <div class="row"><label>Interest rate <b data-o="rate"></b></label><input type="range" name="emi_rate" min="8" max="20" step="0.5" value="11"></div>
+        <div class="row"><label>Tenure <b data-o="years"></b></label><input type="range" name="emi_years" min="1" max="7" value="5"></div>
+        <div class="emi-out"><div><small>Monthly EMI</small><b data-o="emi"></b></div><div><small>Interest</small><b data-o="interest"></b></div><div><small>Total</small><b data-o="total"></b></div></div>
+      </div>
+      <div class="panel reveal" style="margin-top:24px">
+        <h3 style="margin-bottom:12px">Documents Required</h3>
+        <ul class="highlights"><li>Aadhaar & PAN</li><li>6-month bank statement</li><li>ITR (last 2 years, if any)</li><li>Franchise LOI / agreement</li><li>Address proof</li><li>Project report (we help)</li></ul>
+      </div>
+    </div>
+    <div class="form-card sticky reveal d2">
+      <span class="eyebrow">Apply in 2 minutes</span>
+      <h3 style="margin:8px 0 16px">Loan Application</h3>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="loan">
+        <div class="form-grid">
+          <div class="field"><label>Full name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field full"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <div class="field"><label>Loan amount needed <i>*</i></label><select name="loan_amount" required><option value="">Select</option><option>Up to ₹5 Lakhs</option><option>₹5 – 10 Lakhs</option><option>₹10 – 25 Lakhs</option><option>₹25 – 50 Lakhs</option><option>Above ₹50 Lakhs</option></select></div>
+          <div class="field"><label>Occupation</label><select name="occupation"><option>Salaried</option><option>Self-employed / Business</option><option>Professional</option><option>Other</option></select></div>
+          <div class="field"><label>Monthly income</label><select name="monthly_income"><option value="">Select</option><option>Below ₹25,000</option><option>₹25,000 – 50,000</option><option>₹50,000 – 1 Lakh</option><option>Above ₹1 Lakh</option></select></div>
+          <div class="field"><label>CIBIL score</label><select name="cibil"><option value="">Don't know</option><option>750+</option><option>700 – 749</option><option>650 – 699</option><option>Below 650</option></select></div>
+          <div class="field full"><label>Franchise brand (if decided)</label><select name="brand_id"><option value="">Not decided yet</option><% brands.forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+          <div class="field full"><label>Collateral available?</label><div class="radio-pills"><label><input type="radio" name="collateral" value="Yes"><span>Yes</span></label><label><input type="radio" name="collateral" value="No" checked><span>No</span></label></div></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Check Eligibility →</button>
+        <p class="form-note">Loans are subject to lender approval. We do not charge investors any fee.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<style>@media(max-width:1080px){#loan-grid{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/footer') %>

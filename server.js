@@ -1,0 +1,61 @@
+try { process.loadEnvFile(require('path').join(__dirname, '.env')); } catch (e) { /* no .env file */ }
+require('./lib/db'); // init + seed
+const express = require('express');
+const session = require('cookie-session');
+const compression = require('compression');
+const path = require('path');
+const crypto = require('crypto');
+const fs = require('fs');
+const H = require('./lib/helpers');
+const { all } = require('./lib/db');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.set('trust proxy', 1);
+app.use(compression());
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
+
+// Session (signed cookie — works on serverless too). Set SESSION_SECRET in production.
+const IS_VERCEL = !!process.env.VERCEL;
+const DATA_DIR = process.env.DATA_DIR || (IS_VERCEL ? '/tmp/fd-data' : path.join(__dirname, 'data'));
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const secretFile = path.join(DATA_DIR, '.session-secret');
+if (!process.env.SESSION_SECRET && !fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'));
+app.use(session({
+  name: 'fd_sess',
+  keys: [process.env.SESSION_SECRET || fs.readFileSync(secretFile, 'utf8')],
+  httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 12, secure: process.env.COOKIE_SECURE === '1' || IS_VERCEL,
+}));
+// Uploaded images (on Vercel they live in /tmp — use a persistent store for production)
+app.use('/uploads', express.static(require('./lib/upload').UPLOAD_DIR, { maxAge: '7d' }));
+
+// Globals for every view
+app.use((req, res, next) => {
+  res.locals.s = H.settings();
+  res.locals.H = H;
+  res.locals.path = req.path;
+  res.locals.query = req.query;
+  res.locals.admin = req.session.admin || null;
+  res.locals.flash = req.session.flash || null; if (req.session.flash) req.session.flash = null;
+  res.locals.navCategories = all('SELECT * FROM categories WHERE active=1 ORDER BY sort, name');
+  res.locals.meta = {};
+  next();
+});
+
+// Old URLs from previous site (/en, /en/...) → new
+app.get(['/en', '/en/*splat'], (req, res) => res.redirect(301, req.path.replace(/^\/en/, '') || '/'));
+
+app.use('/admin', require('./routes/admin'));
+app.use('/', require('./routes/public'));
+
+app.use((req, res) => res.status(404).render('pages/404', { meta: { title: 'Page not found' } }));
+app.use((err, req, res, next) => { console.error(err); res.status(500).send('Something went wrong. Please try again.'); });
+
+if (require.main === module) if (!IS_VERCEL) app.listen(PORT, () => console.log(`FranchiseDukan running on http://localhost:${PORT}  (admin: /admin)`));
+module.exports = app;
+module.exports = app;

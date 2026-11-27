@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/property-on-lease">Property on Lease</a> / <%= item.city %></div>
+    <span class="badge gold" style="margin-bottom:12px"><%= item.type %></span>
+    <h1><%= item.title %></h1>
+    <p>📍 <%= [item.locality, item.city, item.state].filter(Boolean).join(', ') %></p>
+  </div>
+</section>
+<div class="container bd-layout" style="margin-top:40px">
+  <div>
+    <% if (item.image) { %><img src="<%= item.image %>" alt="<%= item.title %>" style="border-radius:var(--r-lg);margin-bottom:24px;width:100%;max-height:420px;object-fit:cover"><% } %>
+    <div class="panel"><div class="facts">
+      <div class="fact"><small>Monthly rent</small><b><%= H.inr(item.rent) %></b></div>
+      <div class="fact"><small>Deposit</small><b><%= H.money(item.deposit) %></b></div>
+      <div class="fact"><small>Area</small><b><%= item.area_sqft || '—' %> sqft</b></div>
+      <div class="fact"><small>Floor</small><b><%= item.floor || '—' %></b></div>
+      <div class="fact"><small>Frontage</small><b><%= item.frontage || '—' %></b></div>
+      <div class="fact"><small>Rent / sqft</small><b><%= item.area_sqft ? '₹' + Math.round(item.rent / item.area_sqft) : '—' %></b></div>
+    </div></div>
+    <div class="panel"><h2>Description</h2><p class="muted"><%= item.description %></p>
+      <% if (item.suitable_for) { %><h3 style="margin:18px 0 10px">Suitable for</h3><div class="chips"><% item.suitable_for.split(',').forEach(x => { %><span class="chip"><%= x.trim() %></span><% }) %></div><% } %>
+    </div>
+  </div>
+  <aside class="sticky"><div class="form-card">
+    <h3 style="margin-bottom:6px">Interested in this property?</h3><p class="muted" style="font-size:.88rem;margin-bottom:14px">Schedule a site visit with our team.</p>
+    <form action="/lead" method="post" data-ajax>
+      <input type="hidden" name="type" value="property_enquiry"><input type="hidden" name="property_id" value="<%= item.id %>"><input type="hidden" name="city" value="<%= item.city %>"><input type="hidden" name="state" value="<%= item.state %>">
+      <div class="form-grid"><div class="field full"><label>Name <i>*</i></label><input name="name" required></div><div class="field full"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div><div class="field full"><label>Brand / business planned</label><input name="business_planned"></div></div>
+      <%- include('../partials/track') %>
+      <button class="btn btn-gold btn-block" style="margin-top:14px">Schedule Site Visit</button>
+    </form>
+  </div></aside>
+</div>
+<div style="height:60px"></div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,6 @@
+<%- include('../partials/header') %>
+<section class="page-hero"><div class="hero-grid-bg"></div><div class="container hero-anim"><div class="crumbs"><a href="/">Home</a> / Blog</div><h1>Franchise Insights</h1><p>Guides, checklists and news to help you choose, fund and grow a franchise business.</p></div></section>
+<section class="section" style="padding-top:60px"><div class="container">
+<% if (posts.length) { %><div class="cards stagger"><% posts.forEach(p => { %><a href="/blog/<%= p.slug %>" class="post-card"><div class="pc-img"><% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy"><% } else { %><span><%= p.title %></span><% } %></div><div class="pc-body"><small class="muted"><%= new Date(p.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></small><h3><%= p.title %></h3><p><%= p.excerpt %></p></div></a><% }) %></div><% } else { %><div class="empty">No posts yet.</div><% } %>
+</div></section>
+<%- include('../partials/footer') %>

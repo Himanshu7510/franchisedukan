@@ -1,0 +1,60 @@
+<%- include('head') %>
+<body class="loading">
+<% if (s.gtm_id) { %><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<%= s.gtm_id %>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><% } %>
+<%- s.custom_body_code || '' %>
+<div id="preloader" aria-hidden="true">
+  <script>try{if(sessionStorage.getItem('fd_seen')){document.getElementById('preloader').classList.add('skip');document.body.classList.remove('loading');document.documentElement.style.setProperty('--hd','0s')}else{document.documentElement.style.setProperty('--hd','1.9s')}}catch(e){}</script>
+  <div class="pl-inner">
+    <img class="pl-mark" src="/img/logo-mark.png" alt="">
+    <img class="pl-word" src="/img/logo-word.png" alt="">
+    <div class="pl-bar"><i></i></div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="container">
+    <div class="tb-left">
+      <a href="tel:<%= s.phone.replace(/\s/g,'') %>">📞 <%= s.phone %></a>
+      <span class="hide-m"><a href="mailto:<%= s.email %>">✉ <%= s.email %></a></span>
+      <span class="hide-m"><%= s.business_hours %></span>
+    </div>
+    <div class="tb-right">
+      <a href="/earn-commission">Earn Commission</a>
+      <%- include('social') %>
+    </div>
+  </div>
+</div>
+
+<header class="site" id="siteHeader">
+  <div class="container nav">
+    <a href="/" class="logo" aria-label="<%= s.site_name %> home"><img src="<%= s.logo %>" alt="<%= s.site_name %>" width="200" height="98"></a>
+    <ul class="menu" id="menu">
+      <li><a href="/" class="<%= path==='/'?'active':'' %>">Home</a></li>
+      <li><a href="/franchises" class="<%= path.startsWith('/franchise')&&path!=='/franchise-loan'?'active':'' %>">Franchises ▾</a>
+        <ul class="dropdown">
+          <% navCategories.forEach(c => { %><li><a href="/franchises?category=<%= c.slug %>"><%- H.icon(c.icon, 18) %> <%= c.name %></a></li><% }) %>
+          <li><a href="/franchises"><strong>View all brands →</strong></a></li>
+        </ul>
+      </li>
+      <li><a href="/list-your-brand" class="<%= path==='/list-your-brand'?'active':'' %>">List Your Brand</a></li>
+      <li><a href="/franchise-loan" class="<%= path==='/franchise-loan'?'active':'' %>">Franchise Loan</a></li>
+      <li><a href="/resell-franchise" class="<%= path.startsWith('/resell')||path.startsWith('/resale')?'active':'' %>">Resell</a></li>
+      <li><a href="/property-on-lease" class="<%= path.startsWith('/property')?'active':'' %>">Property Lease</a></li>
+      <li><a href="#" onclick="return false">More ▾</a>
+        <ul class="dropdown">
+          <li><a href="/earn-commission">💰 Earn Commission</a></li>
+          <li><a href="/blog">📰 Blog & Insights</a></li>
+          <li><a href="/about">🏢 About Us</a></li>
+          <li><a href="/contact">📞 Contact</a></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn btn-outline btn-sm" data-enquire data-type="investor" data-title="Investor Registration">Register</button>
+      <a href="/list-your-brand" class="btn btn-gold btn-sm">List Brand Free</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</header>
+<main>
+<% if (flash) { %><div class="container" style="margin-top:20px"><div class="alert <%= flash.type %>"><%= flash.msg %></div></div><% } %>

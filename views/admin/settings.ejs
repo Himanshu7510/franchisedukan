@@ -1,0 +1,40 @@
+<%- include('_top') %>
+<div class="tabs"><% Object.entries(groups).forEach(([k, v]) => { %><a href="/admin/settings/<%= k %>" class="<%= k===group?'on':'' %>"><%= v.title %></a><% }) %></div>
+<% if (group === 'notifications') { %>
+<div class="card" style="margin-bottom:18px;background:#F8FAFF">
+  <h3>How lead alerts work</h3>
+  <p style="color:var(--muted);margin-bottom:10px">Every form on the website creates a lead in the admin panel. If enabled below, the lead details are instantly sent to your email and WhatsApp numbers, plus an optional webhook (Zapier/Google Sheets/CRM).</p>
+  <ol style="margin-left:18px;color:var(--muted);line-height:1.9">
+    <li><b>Email:</b> for Gmail, turn on 2-step verification and create an <i>App Password</i> (Google Account → Security → App passwords). Use it as the SMTP password.</li>
+    <li><b>WhatsApp:</b> create a WhatsApp Business app at <i>developers.facebook.com</i> → WhatsApp → API Setup. Copy the <i>Phone number ID</i> and create a <i>permanent System User token</i>. Create a utility message template with 5 variables and enter its name below.</li>
+    <li>Save, then use the test buttons to confirm.</li>
+  </ol>
+  <div style="display:flex;gap:8px;margin-top:12px"><form method="post" action="/admin/settings-test/email"><button class="btn">✉ Send test email</button></form><form method="post" action="/admin/settings-test/whatsapp"><button class="btn btn-wa">💬 Send test WhatsApp</button></form></div>
+</div>
+<% } %>
+<% if (group === 'tracking') { %>
+<div class="card" style="margin-bottom:18px;background:#F8FAFF"><h3>Tracking setup</h3>
+<p style="color:var(--muted)">Paste only the IDs — the code is installed automatically on every page. Form submissions fire <b>generate_lead</b> (GA4/GTM dataLayer) and <b>Lead</b> (Meta Pixel); WhatsApp & call buttons fire <b>Contact</b>. For Search Console, choose the <i>HTML tag</i> method and paste the content value, then submit <b><%= s.site_url %>/sitemap.xml</b>.</p></div>
+<% } %>
+<form class="card" method="post" enctype="multipart/form-data" style="max-width:900px">
+  <h3><%= g.title %></h3>
+  <div class="fcols">
+  <% g.fields.forEach(([k, label, type, help]) => { const v = s[k] || ''; const wide = ['textarea','richtext','code'].includes(type); %>
+    <div class="field <%= wide ? 'wide' : '' %>">
+      <% if (type === 'bool') { %><label class="chk"><input type="checkbox" name="<%= k %>" value="1" <%= v==='1'?'checked':'' %>> <%= label %></label>
+      <% } else { %><label><%= label %></label>
+        <% if (type === 'textarea') { %><textarea name="<%= k %>"><%= v %></textarea>
+        <% } else if (type === 'code') { %><textarea class="code" name="<%= k %>"><%= v %></textarea>
+        <% } else if (type === 'richtext') { %><div class="rte-wrap"><div class="rte-bar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="h2">H2</button><button data-cmd="h3">H3</button><button data-cmd="p">P</button><button data-cmd="insertUnorderedList">• List</button><button data-cmd="link">Link</button><button data-cmd="img">Img</button><button data-cmd="html">&lt;/&gt;</button></div><div class="rte" contenteditable="true"><%- v %></div><textarea name="<%= k %>" style="display:none" class="code"><%= v %></textarea></div>
+        <% } else if (type === 'image') { %><div class="img-prev"><% if (v) { %><img src="<%= v %>" alt=""><% } %><input type="text" name="<%= k %>_url" value="<%= v %>" style="flex:1"></div><input type="file" name="<%= k %>" accept="image/*">
+        <% } else if (type === 'password') { %><input type="password" name="<%= k %>" placeholder="<%= v ? '•••••••• (saved — leave blank to keep)' : '' %>" autocomplete="new-password">
+        <% } else if (type === 'color') { %><input type="text" name="<%= k %>" value="<%= v %>" style="width:140px;display:inline-block"> <input type="color" value="<%= v %>" oninput="this.previousElementSibling.value=this.value">
+        <% } else { %><input type="text" name="<%= k %>" value="<%= v %>"><% } %>
+      <% } %>
+      <% if (help) { %><div class="help"><%= help %></div><% } %>
+    </div>
+  <% }) %>
+  </div>
+  <button class="btn btn-p">Save settings</button>
+</form>
+<%- include('_bottom') %>
