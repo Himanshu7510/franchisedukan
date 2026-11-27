@@ -31,16 +31,10 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
     </div>
     <% const hb = featured[0] || trending[0]; %>
     <div class="hero-visual" aria-hidden="true">
-      <div class="mascot-stage">
-        <div class="mascot-glow"></div><div class="mascot-ring"></div>
-        <div class="scan-dots"><i></i><i></i><i></i><i></i></div>
-        <img class="mascot" src="/img/mascot.png" alt="" width="177" height="315">
-        <div class="bubble"><span class="typed" data-typed='["Let&apos;s find your perfect franchise! 🔍","Master franchise? I&apos;ll find it! 👑","Better offer, guaranteed effort 💰","Everyone earns here 🚀"]'></span><span class="cursor"></span></div>
-      </div>
+      <%- include('../partials/mascot-video', { cls: 'mv-hero' }) %>
       <div class="hv-card hv-lead"><div class="av">RK</div><div><b style="font-size:.9rem">New enquiry received</b><small><span class="pulse-dot"></span> Just now · Raipur</small></div></div>
       <div class="hv-card hv-mini"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">BRAND GROWTH</small><div class="big">+<%= hb ? (H.growthPct(hb.growth_data) || 0) : 0 %>%</div><small class="muted">outlets per year</small><div style="margin-top:8px" class="in"><%- hb ? H.spark(hb.growth_data, 170, 36) : '' %></div></div>
     </div>
-    <img class="hero-mascot-m" src="/img/mascot.png" alt="" aria-hidden="true">
   </div>
 </section>
 
@@ -277,7 +271,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
   <div class="container">
     <div class="section-head center reveal"><span class="eyebrow">Partner program</span><h2><%= s.earn_title %></h2><p><%= s.earn_text %></p></div>
     <div class="earn">
-      <div class="earn-mascot reveal"><span class="coin">₹</span><span class="coin">₹</span><span class="coin">₹</span><img src="/img/mascot.png" alt="FranchiseDukan guide" loading="lazy"></div>
+      <div class="earn-mascot reveal"><span class="coin">₹</span><span class="coin">₹</span><span class="coin">₹</span><%- include('../partials/mascot-video', { cls: 'mv-earn' }) %></div>
       <div class="roles stagger">
         <a href="/invest" class="role"><span class="ri">💼</span><b>Investors</b><p>Own a franchise, invest passively in FOCO or earn monthly on revenue share.</p><span class="earn-tag">Business income</span></a>
         <a href="/list-your-brand" class="role"><span class="ri">🏷️</span><b>Brand Owners</b><p>List free, sell unit & master franchises, find investors and distributors.</p><span class="earn-tag">Expansion + fees</span></a>

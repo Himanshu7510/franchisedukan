@@ -20,7 +20,7 @@ This is a full website and admin panel for **franchisedukan.com**. It is built w
 - **Invest in a Brand** (`/invest`): investors share their budget, preferred model and city to get a shortlist of brands.
 - **Get Better Offer:** visitors can ask FranchiseDukan to negotiate a better deal with a brand, from the home page or any brand page.
 - **Everyone can earn:** a home page section showing how each type of user earns on the platform.
-- **Animated guide character:** appears in the home hero (with a typing speech bubble), on inner page headers, and as a small "Need help?" helper.
+- **Animated guide character:** the same transparent video as the old site (`public/videos/mascot.webm`). It plays in the home hero, on inner page headers and in the "Everyone can earn" section. Safari and iPhone can't play transparent WebM, so they show a gently moving still image instead. During each Vercel build, `scripts/fetch-assets.sh` copies the video in automatically. To make it permanent, upload your `franchise_transparent.webm` to the repo as `public/videos/mascot.webm`.
 - Blog, About, Contact, Terms and Privacy pages.
 - WhatsApp and call floating buttons, an "Enquire Now" side tab, a mobile bottom bar, and an auto pop-up enquiry form after 25 seconds.
 

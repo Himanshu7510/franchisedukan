@@ -152,6 +152,21 @@
   const peek = $('#mascotPeek');
   if (peek) setTimeout(() => peek.classList.add('show'), 6000);
 
+  // ---------- Animated guide video ----------
+  // Transparent WebM (VP9 alpha) is not supported by Safari/iOS, so show the still image there.
+  const isSafari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  $$('.mv').forEach(box => {
+    const v = $('video', box); if (!v) return;
+    const fallback = () => { box.classList.add('no-video'); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} };
+    if (isSafari || !v.canPlayType('video/webm; codecs="vp9"')) return fallback();
+    if (v.error || v.networkState === 3) return fallback();
+    v.addEventListener('error', fallback);
+    const src = v.querySelector('source'); if (src) src.addEventListener('error', fallback);
+    v.play && v.play().catch(() => {});
+    // pause when off-screen to save battery
+    new IntersectionObserver(es => es.forEach(en => { if (box.classList.contains('no-video')) return; en.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(box);
+  });
+
   // ---------- Thank you page conversion ----------
   if (document.body.dataset.conversion) track('generate_lead', { lead_type: document.body.dataset.conversion });
 })();

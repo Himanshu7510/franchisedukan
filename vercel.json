@@ -1,4 +1,6 @@
 {
+  "buildCommand": "bash scripts/fetch-assets.sh",
+  "outputDirectory": "public",
   "functions": { "api/index.js": { "includeFiles": "{views,lib,routes}/**", "maxDuration": 30 } },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
