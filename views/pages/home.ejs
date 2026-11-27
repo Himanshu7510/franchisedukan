@@ -16,6 +16,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
         <a href="/franchises" class="btn btn-gold"><%= s.hero_cta_primary %> →</a>
         <a href="/list-your-brand" class="btn btn-ghost"><%= s.hero_cta_secondary %></a>
       </div>
+      <div class="hero-links"><a href="/master-franchise">👑 Master Franchise</a><a href="/distributorship">🚚 Distributorship</a><a href="/property-on-lease#list">🏬 List Property for Lease</a><a href="/resell-franchise#sell">🔁 Resell Franchise</a><a href="/find-investor">🔍 Find Investor</a></div>
       <form class="search-box" action="/franchises" method="get" role="search">
         <div class="sf"><label for="q">Brand or keyword</label><input id="q" name="q" placeholder="e.g. Chai, Salon, Education"></div>
         <div class="sf"><label for="hc">Category</label><select id="hc" name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>"><%= c.name %></option><% }) %></select></div>
@@ -30,20 +31,16 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
     </div>
     <% const hb = featured[0] || trending[0]; %>
     <div class="hero-visual" aria-hidden="true">
-      <% if (hb) { %>
-      <div class="hv-card hv-main">
-        <div class="hv-cover"><%- H.icon(hb.cat_icon, 56) %><span class="badge gold" style="position:absolute;top:10px;left:10px">★ Top rated</span></div>
-        <b style="font-family:var(--display);font-size:1.5rem;text-transform:uppercase"><%= hb.name %></b>
-        <div class="rating" style="margin:4px 0 6px"><%- H.stars(hb.rating) %> <%= hb.rating || '' %></div>
-        <div class="hv-row"><span>Investment</span><b><%= H.lakhs(hb.investment_min) %> – <%= H.lakhs(hb.investment_max) %></b></div>
-        <div class="hv-row"><span>Outlets</span><b><%= hb.outlets %></b></div>
-        <div class="hv-row"><span>Success rate</span><b style="color:var(--green)"><%= hb.success_rate %>%</b></div>
+      <div class="mascot-stage">
+        <div class="mascot-glow"></div><div class="mascot-ring"></div>
+        <div class="scan-dots"><i></i><i></i><i></i><i></i></div>
+        <img class="mascot" src="/img/mascot.png" alt="" width="177" height="315">
+        <div class="bubble"><span class="typed" data-typed='["Let&apos;s find your perfect franchise! 🔍","Master franchise? I&apos;ll find it! 👑","Better offer, guaranteed effort 💰","Everyone earns here 🚀"]'></span><span class="cursor"></span></div>
       </div>
-      <% } %>
       <div class="hv-card hv-lead"><div class="av">RK</div><div><b style="font-size:.9rem">New enquiry received</b><small><span class="pulse-dot"></span> Just now · Raipur</small></div></div>
-      <div class="hv-card hv-mini"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">BRAND GROWTH</small><div class="big">+<%= hb ? (H.growthPct(hb.growth_data) || 0) : 0 %>%</div><small class="muted">outlets per year</small><div style="margin-top:8px" class="in"><%- hb ? H.spark(hb.growth_data, 190, 40) : '' %></div></div>
-      <div class="hv-card hv-rate"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">LOAN APPROVED</small><div style="font-family:var(--display);font-size:2rem;color:var(--navy)">₹ 15,00,000</div><small class="muted">via partner bank · 9.5% p.a.</small></div>
+      <div class="hv-card hv-mini"><small class="muted" style="font-weight:800;font-size:.72rem;letter-spacing:1px">BRAND GROWTH</small><div class="big">+<%= hb ? (H.growthPct(hb.growth_data) || 0) : 0 %>%</div><small class="muted">outlets per year</small><div style="margin-top:8px" class="in"><%- hb ? H.spark(hb.growth_data, 170, 36) : '' %></div></div>
     </div>
+    <img class="hero-mascot-m" src="/img/mascot.png" alt="" aria-hidden="true">
   </div>
 </section>
 
@@ -83,6 +80,24 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
   </div>
 </section>
 
+
+<!-- OPPORTUNITIES & MODELS -->
+<section class="section bg-cream" id="opportunities">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">Choose your path</span><h2>Every Way To <span class="text-gold">Own A Business</span></h2><p>Unit franchise, master franchise, distributorship or a running outlet — pick the model that fits your budget and involvement.</p></div>
+    <div class="opps stagger">
+      <a href="/franchises" class="opp"><span class="count"><%= opp.unit %> brands</span><div class="oi">🏪</div><h3>Unit Franchise</h3><p>Open a single outlet of a proven brand in your city.</p><span class="more" style="font-weight:800;color:var(--navy)">Explore →</span></a>
+      <a href="/master-franchise" class="opp featured"><span class="count"><%= opp.master %> brands</span><div class="oi">👑</div><h3>Master Franchise</h3><p><%= s.master_text %></p><span class="more" style="font-weight:800;color:var(--gold-2)">View master rights →</span></a>
+      <a href="/distributorship" class="opp"><span class="count"><%= opp.distributor %> brands</span><div class="oi">🚚</div><h3>Distributorship</h3><p><%= s.distributor_text %></p><span class="more" style="font-weight:800;color:var(--navy)">Become distributor →</span></a>
+      <a href="/resell-franchise" class="opp"><span class="count"><%= opp.resale %> outlets</span><div class="oi">🔁</div><h3>Running Franchise</h3><p>Buy an outlet that already has customers — or list yours for resale in minutes.</p><span class="more" style="font-weight:800;color:var(--navy)">Buy / sell →</span></a>
+    </div>
+    <div class="section-head center reveal" style="margin:60px 0 0"><span class="eyebrow">Franchise models</span><h2 style="font-size:clamp(1.7rem,3vw,2.3rem)">Own It, Run It, Or Earn A Share</h2></div>
+    <div class="models stagger">
+      <% H.MODELS.forEach(m => { %><div class="model"><b><%= m.label %></b><p><%= m.desc %></p><a href="/franchises?model=<%= encodeURIComponent(m.key) %>">See <%= m.label %> brands →</a></div><% }) %>
+    </div>
+  </div>
+</section>
+
 <!-- FEATURED -->
 <section class="section bg-cream">
   <div class="container">
@@ -92,6 +107,36 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
     </div>
     <div class="cards">
       <% featured.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+
+<!-- BETTER OFFER -->
+<section class="section tight">
+  <div class="container">
+    <div class="offer reveal">
+      <div>
+        <span class="stamp">🏷️ Exclusive platform pricing</span>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.6rem)"><%= s.offer_title %></h2>
+        <p class="muted" style="margin-top:12px"><%= s.offer_text %></p>
+        <ul><li>✅ Lower franchise fee or waived charges where possible</li><li>✅ Extra launch & marketing support</li><li>✅ Flexible payment / loan-backed plans</li><li>✅ Free expert comparison before you sign</li></ul>
+      </div>
+      <div class="form-card" style="box-shadow:none">
+        <h3 style="margin-bottom:14px">Request a Better Offer</h3>
+        <form action="/lead" method="post" data-ajax>
+          <input type="hidden" name="type" value="better_offer">
+          <div class="form-grid">
+            <div class="field full"><label>Brand you are interested in <i>*</i></label><select name="brand_id" required><option value="">Select brand</option><% featured.concat(trending).filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i).forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %><option value="0">Other brand (mention below)</option></select></div>
+            <div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+            <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+            <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+            <div class="field"><label>Offer received (if any)</label><input name="offer_received" placeholder="e.g. ₹8L all-inclusive"></div>
+          </div>
+          <%- include('../partials/track') %>
+          <button class="btn btn-gold btn-block" style="margin-top:14px">Get My Better Offer</button>
+        </form>
+      </div>
     </div>
   </div>
 </section>
@@ -227,22 +272,22 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
   </div>
 </section>
 
-<!-- COMMISSION -->
-<section class="section tight">
+<!-- EVERYONE EARNS -->
+<section class="section">
   <div class="container">
-    <div class="commission reveal">
-      <div>
-        <span class="eyebrow" style="color:#fff">Partner program</span>
-        <h2><%= s.commission_title %></h2>
-        <p style="margin:14px 0 26px;opacity:.95"><%= s.commission_text %></p>
-        <a href="/earn-commission" class="btn btn-white">Start Earning →</a>
-      </div>
-      <div class="com-cards">
-        <div class="com-card"><div class="ci">👤</div><div><b>Refer an Investor</b><small><%= s.commission_investor_pct %></small></div></div>
-        <div class="com-card"><div class="ci">🏬</div><div><b>Provide a Property on Lease</b><small><%= s.commission_property_pct %></small></div></div>
-        <div class="com-card"><div class="ci">🏷️</div><div><b>Refer a Brand</b><small>Bonus on every closed deal</small></div></div>
+    <div class="section-head center reveal"><span class="eyebrow">Partner program</span><h2><%= s.earn_title %></h2><p><%= s.earn_text %></p></div>
+    <div class="earn">
+      <div class="earn-mascot reveal"><span class="coin">₹</span><span class="coin">₹</span><span class="coin">₹</span><img src="/img/mascot.png" alt="FranchiseDukan guide" loading="lazy"></div>
+      <div class="roles stagger">
+        <a href="/invest" class="role"><span class="ri">💼</span><b>Investors</b><p>Own a franchise, invest passively in FOCO or earn monthly on revenue share.</p><span class="earn-tag">Business income</span></a>
+        <a href="/list-your-brand" class="role"><span class="ri">🏷️</span><b>Brand Owners</b><p>List free, sell unit & master franchises, find investors and distributors.</p><span class="earn-tag">Expansion + fees</span></a>
+        <a href="/property-on-lease#list" class="role"><span class="ri">🏬</span><b>Property Owners</b><p>List your shop for lease and get long-term franchise tenants.</p><span class="earn-tag">Monthly rent</span></a>
+        <a href="/earn-commission" class="role"><span class="ri">🤝</span><b>Referral Partners & Brokers</b><p>Refer an investor who buys a franchise, or provide a property that gets leased to a brand.</p><span class="earn-tag"><%= s.commission_investor_pct %></span></a>
+        <a href="/distributorship" class="role"><span class="ri">🚚</span><b>Distributors</b><p>Take distribution rights for growing brands in your area and earn on every sale.</p><span class="earn-tag">Trade margins</span></a>
+        <a href="/resell-franchise#sell" class="role"><span class="ri">🔁</span><b>Franchise Owners</b><p>Resell your running outlet to verified buyers at the right price.</p><span class="earn-tag">Exit value</span></a>
       </div>
     </div>
+    <div class="center" style="margin-top:34px"><a href="/earn-commission" class="btn btn-gold">Start Earning Today →</a></div>
   </div>
 </section>
 

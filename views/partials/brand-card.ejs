@@ -17,6 +17,7 @@
   <div class="bbody">
     <span class="cat"><%= b.category || 'Franchise' %> · <%= b.model %></span>
     <h3><a href="/franchise/<%= b.slug %>"><%= b.name %></a></h3>
+    <% const ot = String(b.opportunity_types || '').split(',').map(x => x.trim()).filter(x => x && x !== 'Unit Franchise'); if (ot.length) { %><div class="chips" style="margin:6px 0 0"><% ot.forEach(x => { %><span class="badge opp-b"><%= x === 'Master Franchise' ? '👑' : '🚚' %> <%= x %></span><% }) %></div><% } %>
     <div class="rating"><%- H.stars(b.rating) %> <%= b.rating ? b.rating.toFixed(1) : 'New' %> <small>(<%= b.review_count || 0 %> reviews)</small></div>
     <div class="kv">
       <div>Investment<b><%= H.lakhs(b.investment_min) %>–<%= H.lakhs(b.investment_max).replace('₹','') %></b></div>

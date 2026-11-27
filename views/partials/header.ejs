@@ -29,20 +29,28 @@
   <div class="container nav">
     <a href="/" class="logo" aria-label="<%= s.site_name %> home"><img src="<%= s.logo %>" alt="<%= s.site_name %>" width="200" height="98"></a>
     <ul class="menu" id="menu">
-      <li><a href="/" class="<%= path==='/'?'active':'' %>">Home</a></li>
-      <li><a href="/franchises" class="<%= path.startsWith('/franchise')&&path!=='/franchise-loan'?'active':'' %>">Franchises ▾</a>
+      <li><a href="/franchises" class="<%= ['/franchises','/master-franchise','/distributorship'].includes(path)||path.startsWith('/franchise/')?'active':'' %>">Buy Franchise ▾</a>
         <ul class="dropdown">
-          <% navCategories.forEach(c => { %><li><a href="/franchises?category=<%= c.slug %>"><%- H.icon(c.icon, 18) %> <%= c.name %></a></li><% }) %>
-          <li><a href="/franchises"><strong>View all brands →</strong></a></li>
+          <li><a href="/franchises">🏪 <span><b>All Franchises</b><br><small>Unit franchise · FOFO / FOCO</small></span></a></li>
+          <li><a href="/master-franchise">👑 <span><b>Master Franchise</b><br><small>City / state rights</small></span></a></li>
+          <li><a href="/distributorship">🚚 <span><b>Distributorship</b><br><small>Low investment, steady margin</small></span></a></li>
+          <li><a href="/resell-franchise">🔁 <span><b>Running Franchise (Resale)</b><br><small>Buy an outlet with revenue</small></span></a></li>
+          <% navCategories.slice(0,6).forEach(c => { %><li><a href="/franchises?category=<%= c.slug %>"><%- H.icon(c.icon, 18) %> <%= c.name %></a></li><% }) %>
         </ul>
       </li>
       <li><a href="/list-your-brand" class="<%= path==='/list-your-brand'?'active':'' %>">List Your Brand</a></li>
-      <li><a href="/franchise-loan" class="<%= path==='/franchise-loan'?'active':'' %>">Franchise Loan</a></li>
+      <li><a href="/invest" class="<%= ['/invest','/find-investor','/franchise-loan'].includes(path)?'active':'' %>">Investors ▾</a>
+        <ul class="dropdown">
+          <li><a href="/invest">💼 <span><b>Invest in a Brand</b><br><small>Get a shortlist for your budget</small></span></a></li>
+          <li><a href="/find-investor">🔍 <span><b>Find Investor</b><br><small>For brands & businesses</small></span></a></li>
+          <li><a href="/franchise-loan">🏦 <span><b>Franchise Loan</b><br><small>Up to ₹50 Lakhs</small></span></a></li>
+        </ul>
+      </li>
       <li><a href="/resell-franchise" class="<%= path.startsWith('/resell')||path.startsWith('/resale')?'active':'' %>">Resell</a></li>
       <li><a href="/property-on-lease" class="<%= path.startsWith('/property')?'active':'' %>">Property Lease</a></li>
+      <li><a href="/earn-commission" class="<%= path==='/earn-commission'?'active':'' %>">Earn 💰</a></li>
       <li><a href="#" onclick="return false">More ▾</a>
         <ul class="dropdown">
-          <li><a href="/earn-commission">💰 Earn Commission</a></li>
           <li><a href="/blog">📰 Blog & Insights</a></li>
           <li><a href="/about">🏢 About Us</a></li>
           <li><a href="/contact">📞 Contact</a></li>

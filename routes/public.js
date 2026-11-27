@@ -26,7 +26,7 @@ async function createLead(req, type, extra = {}) {
   const b = req.body || {};
   const known = ['name', 'phone', 'email', 'state', 'city', 'investment', 'message', 'type', 'brand_id', 'property_id', 'resale_id', 'referrer_name', 'referrer_phone', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'referrer', 'landing_page', 'page_url', 'website_url', 'redirect'];
   const data = {};
-  Object.keys(b).forEach(k => { if (!known.includes(k) && typeof b[k] === 'string' && b[k].trim()) data[k] = b[k].trim().slice(0, 1000); });
+  Object.keys(b).forEach(k => { if (known.includes(k)) return; const v = Array.isArray(b[k]) ? b[k].join(', ') : b[k]; if (typeof v === 'string' && v.trim()) data[k] = v.trim().slice(0, 1000); });
   const ua = req.get('user-agent') || '';
   const lead = {
     type, name: clean(b.name, 120), phone: clean(b.phone, 20), email: clean(b.email, 160), state: clean(b.state, 60), city: clean(b.city, 60),
@@ -65,7 +65,9 @@ router.get('/', (req, res) => {
   const posts = all("SELECT * FROM posts WHERE status='published' ORDER BY id DESC LIMIT 3");
   const reviewStats = get("SELECT ROUND(AVG(rating),1) avg, COUNT(*) n FROM reviews WHERE status='approved'");
   const lenders = all('SELECT * FROM lenders WHERE active=1 ORDER BY sort');
-  res.render('pages/home', { featured, trending, topRated, catCounts, properties, resales, testimonials, faqs, posts, reviewStats, lenders, meta: meta(res.locals.s.seo_title, res.locals.s.seo_description) });
+  const oppCount = t => get("SELECT COUNT(*) n FROM brands WHERE status='approved' AND opportunity_types LIKE ?", '%' + t + '%').n;
+  const opp = { unit: get("SELECT COUNT(*) n FROM brands WHERE status='approved'").n, master: oppCount('Master Franchise'), distributor: oppCount('Distributorship'), resale: get("SELECT COUNT(*) n FROM resales WHERE status='approved'").n };
+  res.render('pages/home', { opp, featured, trending, topRated, catCounts, properties, resales, testimonials, faqs, posts, reviewStats, lenders, meta: meta(res.locals.s.seo_title, res.locals.s.seo_description) });
 });
 
 // ---------- BRAND LISTING ----------
@@ -75,6 +77,7 @@ router.get('/franchises', (req, res) => {
   if (q) { where.push('(b.name LIKE ? OR b.tagline LIKE ? OR c.name LIKE ? OR b.description LIKE ?)'); p.push(...Array(4).fill('%' + q + '%')); }
   if (category) { where.push('c.slug=?'); p.push(category); }
   if (model) { where.push('b.model=?'); p.push(model); }
+  if (req.query.type) { where.push('b.opportunity_types LIKE ?'); p.push('%' + req.query.type + '%'); }
   if (state) { where.push("(b.states_served LIKE ? OR b.states_served LIKE '%Pan India%')"); p.push('%' + state + '%'); }
   const range = H.INVESTMENT_RANGES.find(r => r.key === investment);
   if (range) { where.push('b.investment_min < ? AND COALESCE(b.investment_max,b.investment_min) >= ?'); p.push(range.max, range.min); }
@@ -120,14 +123,14 @@ router.post('/list-your-brand', upload.single('logo'), spamGuard, async (req, re
     description: clean(b.description, 5000) ? '<p>' + H.esc(b.description) + '</p>' : null,
     investment_min: Number(b.investment_min) || null, investment_max: Number(b.investment_max) || null, franchise_fee: Number(b.franchise_fee) || null, royalty: clean(b.royalty, 60),
     area_min: Number(b.area_min) || null, area_max: Number(b.area_max) || null, outlets: Number(b.outlets) || 0, cities: Number(b.cities_count) || 0, established: Number(b.established) || null,
-    model: clean(b.model, 10) || 'FOFO', states_served: clean(b.states_served, 300), owner_name: clean(b.name, 120), owner_phone: clean(b.phone, 20), owner_email: clean(b.email, 160), website: clean(b.website_link, 200), status: 'pending',
+    model: clean(b.model, 40) || 'FOFO', opportunity_types: [].concat(b.opportunity_types || ['Unit Franchise']).join(', ').slice(0, 120), revenue_share: clean(b.revenue_share, 200), master_fee: Number(b.master_fee) || null, distributor_investment: Number(b.distributor_investment) || null, distributor_margin: clean(b.distributor_margin, 60), states_served: clean(b.states_served, 300), owner_name: clean(b.name, 120), owner_phone: clean(b.phone, 20), owner_email: clean(b.email, 160), website: clean(b.website_link, 200), status: 'pending',
   });
   await createLead(req, 'list_brand', { fields: { brand_id: brandId, message: `Brand: ${b.brand_name}` } });
   done(req, res, 'list_brand');
 });
 
 // ---------- GENERIC LEAD ENDPOINT ----------
-const ALLOWED = ['brand_enquiry', 'loan', 'resale_enquiry', 'property_enquiry', 'investor_referral', 'property_referral', 'partner', 'expert', 'investor', 'contact'];
+const ALLOWED = ['master_franchise', 'distributorship', 'better_offer', 'find_investor', 'invest', 'brand_enquiry', 'loan', 'resale_enquiry', 'property_enquiry', 'investor_referral', 'property_referral', 'partner', 'expert', 'investor', 'contact'];
 router.post('/lead', spamGuard, async (req, res) => {
   const type = ALLOWED.includes(req.body.type) ? req.body.type : 'contact';
   if (!req.body.name || !req.body.phone) {
@@ -196,6 +199,25 @@ router.get('/earn-commission', (req, res) => {
   res.render('pages/commission', { brands, meta: meta('Earn Commission – Refer Investors & Properties | ' + res.locals.s.site_name, 'Refer a franchise investor or list a commercial property and earn commission on every successful deal with FranchiseDukan.') });
 });
 
+// ---------- MASTER FRANCHISE / DISTRIBUTORSHIP ----------
+const OPP_PAGES = {
+  'master-franchise': { type: 'Master Franchise', lead: 'master_franchise', title: 'Master Franchise Opportunities in India', key: 'master_text' },
+  distributorship: { type: 'Distributorship', lead: 'distributorship', title: 'Distributorship Opportunities in India', key: 'distributor_text' },
+};
+Object.entries(OPP_PAGES).forEach(([slug, o]) => {
+  router.get('/' + slug, (req, res) => {
+    const brands = all(`${BRAND_SQL} WHERE b.status='approved' AND b.opportunity_types LIKE ? ORDER BY b.featured DESC, b.success_rate DESC`, '%' + o.type + '%');
+    res.render('pages/opportunity', { o, slug, brands, meta: meta(`${o.title} | ${res.locals.s.site_name}`, res.locals.s[o.key]) });
+  });
+});
+
+// ---------- INVESTORS ----------
+router.get('/find-investor', (req, res) => res.render('pages/find-investor', { meta: meta('Find Investors for Your Brand or Business | ' + res.locals.s.site_name, res.locals.s.find_investor_text) }));
+router.get('/invest', (req, res) => {
+  const brands = all(`${BRAND_SQL} WHERE b.status='approved' ORDER BY rating DESC NULLS LAST, b.success_rate DESC LIMIT 6`);
+  res.render('pages/invest', { brands, meta: meta('Invest in the Right Franchise Brand | ' + res.locals.s.site_name, res.locals.s.invest_text) });
+});
+
 // ---------- BLOG / PAGES ----------
 router.get('/blog', (req, res) => {
   const posts = all("SELECT * FROM posts WHERE status='published' ORDER BY id DESC");
@@ -225,7 +247,7 @@ router.get('/robots.txt', (req, res) => {
 });
 router.get('/sitemap.xml', (req, res) => {
   const base = (res.locals.s.site_url || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const urls = ['/', '/franchises', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
+  const urls = ['/', '/franchises', '/master-franchise', '/distributorship', '/find-investor', '/invest', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
   all("SELECT slug FROM categories WHERE active=1").forEach(r => urls.push({ u: '/franchises?category=' + r.slug, p: '0.7' }));
   all("SELECT slug, created_at FROM brands WHERE status='approved'").forEach(r => urls.push({ u: '/franchise/' + r.slug, p: '0.9', d: r.created_at }));
   all("SELECT slug FROM properties WHERE status='approved'").forEach(r => urls.push({ u: '/property/' + r.slug, p: '0.6' }));

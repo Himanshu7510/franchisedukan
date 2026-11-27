@@ -14,7 +14,8 @@
       <h4>Category</h4><div class="field"><select name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>" <%= query.category===c.slug?'selected':'' %>><%= c.name %></option><% }) %></select></div>
       <h4>Investment</h4><div class="field"><select name="investment"><option value="">Any budget</option><% H.INVESTMENT_RANGES.forEach(r => { %><option value="<%= r.key %>" <%= query.investment===r.key?'selected':'' %>><%= r.label %></option><% }) %></select></div>
       <h4>State</h4><div class="field"><select name="state"><option value="">All India</option><% H.STATES.forEach(st => { %><option <%= query.state===st?'selected':'' %>><%= st %></option><% }) %></select></div>
-      <h4>Model</h4><div class="radio-pills"><% ['','FOFO','FOCO','Both'].forEach(m => { %><label><input type="radio" name="model" value="<%= m %>" <%= (query.model||'')===m?'checked':'' %>><span><%= m || 'Any' %></span></label><% }) %></div>
+      <h4>Opportunity</h4><div class="field"><select name="type"><option value="">All opportunities</option><% H.OPPORTUNITIES.forEach(o => { %><option <%= query.type===o?'selected':'' %>><%= o %></option><% }) %></select></div>
+      <h4>Franchise model</h4><div class="radio-pills"><label><input type="radio" name="model" value="" <%= !query.model?'checked':'' %>><span>Any</span></label><% H.MODELS.forEach(m => { %><label><input type="radio" name="model" value="<%= m.key %>" <%= query.model===m.key?'checked':'' %>><span><%= m.label %></span></label><% }) %></div>
       <input type="hidden" name="sort" value="<%= query.sort || '' %>">
       <button class="btn btn-navy btn-block" style="margin-top:20px">Apply Filters</button>
       <a href="/franchises" class="btn btn-block" style="margin-top:6px;font-size:.85rem">Reset</a>

@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <img class="ph-mascot" src="/img/mascot.png" alt="" aria-hidden="true">
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / <%= o.type %></div>
+    <span class="badge gold" style="margin-bottom:14px"><%= o.type === 'Master Franchise' ? '👑' : '🚚' %> <%= brands.length %> brands offering <%= o.type.toLowerCase() %></span>
+    <h1><%= o.title.replace(' in India', '') %></h1>
+    <p><%= s[o.key] %></p>
+    <div class="hero-cta" style="margin-top:24px"><a href="#brands" class="btn btn-gold">View brands</a><button class="btn btn-ghost" data-enquire data-type="<%= o.lead %>" data-title="<%= o.type %> enquiry">Get free consultation</button></div>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container">
+    <div class="services stagger" style="margin-bottom:56px">
+      <% if (o.type === 'Master Franchise') { %>
+      <div class="service"><div class="ico">🗺️</div><h3>Own a Territory</h3><p>Exclusive rights for a city, district or state — no other master in your area.</p></div>
+      <div class="service"><div class="ico">🏪</div><h3>Appoint Sub-Franchisees</h3><p>Sell unit franchises in your territory and earn a share of their fee and royalty.</p></div>
+      <div class="service"><div class="ico">📈</div><h3>Multiple Income Streams</h3><p>Income from your own outlets, sub-franchise fees and ongoing royalty share.</p></div>
+      <% } else { %>
+      <div class="service"><div class="ico">💸</div><h3>Lower Investment</h3><p>Start with less capital than a full franchise outlet — no fit-out or retail rent.</p></div>
+      <div class="service"><div class="ico">📦</div><h3>Steady Margins</h3><p>Earn on every unit you supply to retailers and outlets in your area.</p></div>
+      <div class="service"><div class="ico">🤝</div><h3>Brand Support</h3><p>Marketing material, pricing protection and a defined territory from the brand.</p></div>
+      <% } %>
+    </div>
+    <div class="section-head" id="brands"><div><span class="eyebrow">Available now</span><h2>Brands Offering <%= o.type %></h2></div></div>
+    <% if (brands.length) { %>
+    <div class="cards"><% brands.forEach(b => { %><%- include('../partials/brand-card', { b }) %><% }) %></div>
+    <% } else { %><div class="empty"><h3>New <%= o.type.toLowerCase() %> opportunities are added every week</h3><p>Tell us your city and budget — we'll alert you first.</p><button class="btn btn-gold" style="margin-top:14px" data-enquire data-type="<%= o.lead %>" data-title="Notify me">Notify Me</button></div><% } %>
+  </div>
+</section>
+<section class="section bg-cream">
+  <div class="container"><div class="form-card" style="max-width:820px;margin:0 auto">
+    <h3>Apply for <%= o.type %></h3><p class="muted" style="font-size:.9rem;margin-bottom:18px">Share your details and preferred territory. Our team will match you with the right brand.</p>
+    <form action="/lead" method="post" data-ajax>
+      <input type="hidden" name="type" value="<%= o.lead %>">
+      <div class="form-grid">
+        <div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+        <div class="field"><label>Mobile / WhatsApp <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+        <div class="field"><label>Email</label><input name="email" type="email"></div>
+        <div class="field"><label>Preferred brand</label><select name="brand_id"><option value="">Open to suggestions</option><% brands.forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+        <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+        <div class="field"><label>City / territory <i>*</i></label><input name="city" required></div>
+        <div class="field"><label>Investment capacity</label><select name="investment"><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+        <div class="field"><label>Business experience</label><select name="experience"><option>First business</option><option>Running a business</option><option>Existing franchisee</option><option>Existing distributor</option></select></div>
+        <div class="field full"><label>Message</label><textarea name="message" rows="3"></textarea></div>
+      </div>
+      <%- include('../partials/track') %>
+      <button class="btn btn-gold btn-block" style="margin-top:16px">Submit Application</button>
+    </form>
+  </div></div>
+</section>
+<%- include('../partials/footer') %>

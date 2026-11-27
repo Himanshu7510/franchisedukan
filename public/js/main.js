@@ -134,6 +134,24 @@
     [a, r, n].forEach(i => i.addEventListener('input', calc)); calc();
   });
 
+  // ---------- Mascot speech bubble typing ----------
+  $$('[data-typed]').forEach(el => {
+    let msgs; try { msgs = JSON.parse(el.dataset.typed); } catch (e) { return; }
+    let m = 0, i = 0, del = false;
+    const step = () => {
+      const t = msgs[m];
+      el.textContent = t.slice(0, i);
+      if (!del && i < t.length) { i++; setTimeout(step, 45); }
+      else if (!del) { del = true; setTimeout(step, 2200); }
+      else if (i > 0) { i--; setTimeout(step, 18); }
+      else { del = false; m = (m + 1) % msgs.length; setTimeout(step, 300); }
+    };
+    setTimeout(step, document.getElementById('preloader') && !document.getElementById('preloader').classList.contains('skip') ? 3300 : 1400);
+  });
+  // Peeking helper mascot on inner pages
+  const peek = $('#mascotPeek');
+  if (peek) setTimeout(() => peek.classList.add('show'), 6000);
+
   // ---------- Thank you page conversion ----------
   if (document.body.dataset.conversion) track('generate_lead', { lead_type: document.body.dataset.conversion });
 })();

@@ -1,0 +1,49 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <img class="ph-mascot" src="/img/mascot.png" alt="" aria-hidden="true">
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Find Investor</div>
+    <span class="badge gold" style="margin-bottom:14px">🔍 For brands & businesses</span>
+    <h1>Find The Right <span class="text-gold">Investor</span></h1>
+    <p><%= s.find_investor_text %></p>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container trust-grid" style="align-items:start">
+    <div class="reveal">
+      <span class="eyebrow">How it works</span><h2 style="margin:8px 0 20px">Raise Funds For Expansion</h2>
+      <ul class="checks"><li>Share your brand, funding need and use of funds</li><li>We verify your business and prepare a short profile</li><li>Matched with investors by budget, sector and city</li><li>Meetings arranged — FOCO, revenue-share or equity partners</li><li>No upfront fee; success fee only on closure</li></ul>
+      <div class="models" style="grid-template-columns:1fr 1fr;margin-top:24px">
+        <div class="model"><b>Outlet investors</b><p>Investors who fund new outlets under FOCO or revenue share.</p></div>
+        <div class="model"><b>Master partners</b><p>Investors who take state or city master rights.</p></div>
+        <div class="model"><b>Distributors</b><p>Partners who fund stock & distribution in their territory.</p></div>
+        <div class="model"><b>Strategic investors</b><p>Equity or growth capital for the brand itself.</p></div>
+      </div>
+    </div>
+    <div class="form-card reveal d2">
+      <h3 style="margin-bottom:16px">Investor Requirement</h3>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="find_investor">
+        <div class="form-grid">
+          <div class="field"><label>Brand / business name <i>*</i></label><input name="business_name" required></div>
+          <div class="field"><label>Category</label><select name="category"><% navCategories.forEach(c => { %><option><%= c.name %></option><% }) %><option>Other</option></select></div>
+          <div class="field"><label>Funding required <i>*</i></label><select name="investment" required><option value="">Select</option><option>Up to ₹10 Lakhs</option><option>₹10 – 50 Lakhs</option><option>₹50 Lakhs – 1 Cr</option><option>₹1 – 5 Cr</option><option>Above ₹5 Cr</option></select></div>
+          <div class="field"><label>Investor type wanted</label><select name="investor_type"><option>Outlet investor (FOCO / revenue share)</option><option>Master franchise partner</option><option>Distributor</option><option>Equity / strategic investor</option><option>Any</option></select></div>
+          <div class="field"><label>Current outlets / revenue</label><input name="current_scale" placeholder="e.g. 12 outlets, ₹2 Cr/yr"></div>
+          <div class="field"><label>Use of funds</label><input name="use_of_funds" placeholder="e.g. 10 new outlets in MP"></div>
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>Website</label><input name="website_link"></div>
+          <div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City</label><input name="city"></div>
+          <div class="field full"><label>About the opportunity</label><textarea name="message" rows="3"></textarea></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Find Investors For Me</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

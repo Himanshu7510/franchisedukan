@@ -14,6 +14,13 @@ This is a full website and admin panel for **franchisedukan.com**. It is built w
 - **Resell Franchise:** buy or sell running outlets.
 - **Property on Lease:** listings you can filter by state and city, plus a "list my property" form.
 - **Earn Commission:** refer an investor, refer a property, or register as a channel partner.
+- **Franchise models:** FOFO, FOCO, FOFO + Revenue Share and FOCO + Revenue Share. You can filter brands by model.
+- **Master Franchise** (`/master-franchise`) and **Distributorship** (`/distributorship`): brands that offer these, with their own application forms. Each brand's offers are set in Admin → Brands → Opportunities.
+- **Find Investor** (`/find-investor`): brands and businesses that want to raise money can ask to be matched with investors.
+- **Invest in a Brand** (`/invest`): investors share their budget, preferred model and city to get a shortlist of brands.
+- **Get Better Offer:** visitors can ask FranchiseDukan to negotiate a better deal with a brand, from the home page or any brand page.
+- **Everyone can earn:** a home page section showing how each type of user earns on the platform.
+- **Animated guide character:** appears in the home hero (with a typing speech bubble), on inner page headers, and as a small "Need help?" helper.
 - Blog, About, Contact, Terms and Privacy pages.
 - WhatsApp and call floating buttons, an "Enquire Now" side tab, a mobile bottom bar, and an auto pop-up enquiry form after 25 seconds.
 

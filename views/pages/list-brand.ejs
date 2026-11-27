@@ -48,7 +48,12 @@
           <div class="field"><label>Current outlets</label><input name="outlets" type="number" min="0"></div>
           <div class="field"><label>Cities present</label><input name="cities_count" type="number" min="0"></div>
           <div class="field"><label>Established year</label><input name="established" type="number" min="1900" max="2100"></div>
-          <div class="field"><label>Franchise model</label><select name="model"><option>FOFO</option><option>FOCO</option><option>COCO</option><option>Both</option></select></div>
+          <div class="field"><label>Franchise model</label><select name="model"><% H.MODELS.forEach(m => { %><option><%= m.key %></option><% }) %><option value="Multiple">Multiple models</option></select></div>
+          <div class="field full"><label>Opportunities you offer</label><div class="radio-pills"><% H.OPPORTUNITIES.forEach((o, i) => { %><label><input type="checkbox" name="opportunity_types" value="<%= o %>" <%= i===0?'checked':'' %>><span><%= o %></span></label><% }) %></div></div>
+          <div class="field full"><label>Revenue share terms (if revenue-share model)</label><input name="revenue_share" placeholder="e.g. Investor earns 12% of monthly revenue"></div>
+          <div class="field"><label>Master franchise fee (₹ Lakhs)</label><input name="master_fee" type="number" step="0.1" min="0"></div>
+          <div class="field"><label>Distributorship investment (₹ Lakhs)</label><input name="distributor_investment" type="number" step="0.1" min="0"></div>
+          <div class="field"><label>Distributor margin</label><input name="distributor_margin" placeholder="e.g. 18–22%"></div>
           <div class="field full"><label>States you want to expand in</label><input name="states_served" placeholder="e.g. Chhattisgarh, MP, Maharashtra or Pan India"></div>
           <div class="field full"><label>About your brand</label><textarea name="description" rows="4"></textarea></div>
           <div class="field full"><label>Brand logo</label><input type="file" name="logo" accept="image/*"></div>

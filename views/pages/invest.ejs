@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <img class="ph-mascot" src="/img/mascot.png" alt="" aria-hidden="true">
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Invest in a Brand</div>
+    <span class="badge gold" style="margin-bottom:14px">💼 For investors</span>
+    <h1>Invest With The <span class="text-gold">Right Brand</span></h1>
+    <p><%= s.invest_text %></p>
+  </div>
+</section>
+<section class="section" style="padding-top:60px">
+  <div class="container">
+    <div class="models stagger" style="margin-top:0">
+      <% H.MODELS.forEach(m => { %><div class="model"><b><%= m.label %></b><p><%= m.desc %></p><a href="/franchises?model=<%= encodeURIComponent(m.key) %>">Browse →</a></div><% }) %>
+    </div>
+  </div>
+</section>
+<section class="section bg-cream" style="padding-top:60px">
+  <div class="container trust-grid" style="align-items:start">
+    <div class="form-card reveal">
+      <h3 style="margin-bottom:16px">Tell Us How You Want To Invest</h3>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="invest">
+        <div class="form-grid">
+          <div class="field"><label>Name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile / WhatsApp <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>Investment budget <i>*</i></label><select name="investment" required><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+          <div class="field full"><label>Preferred model</label><div class="radio-pills"><% H.MODELS.forEach(m => { %><label><input type="checkbox" name="preferred_model" value="<%= m.key %>"><span><%= m.label %></span></label><% }) %><label><input type="checkbox" name="preferred_model" value="Master Franchise"><span>Master Franchise</span></label><label><input type="checkbox" name="preferred_model" value="Distributorship"><span>Distributorship</span></label></div></div>
+          <div class="field"><label>Preferred category</label><select name="category"><option>Any</option><% navCategories.forEach(c => { %><option><%= c.name %></option><% }) %></select></div>
+          <div class="field"><label>Involvement</label><select name="involvement"><option>Full-time (I will run it)</option><option>Part-time with manager</option><option>Passive investment</option></select></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required></div>
+          <label class="full" style="display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700"><input type="checkbox" name="need_loan" value="Yes"> I may need a loan</label>
+          <label class="full" style="display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700"><input type="checkbox" name="have_property" value="Yes"> I already have a property / shop</label>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Get My Brand Shortlist</button>
+      </form>
+    </div>
+    <div class="leaderboard reveal d2">
+      <h3>Top Brands To Invest In <a href="/franchises?sort=rating" class="btn btn-sm btn-outline" style="font-family:var(--body);text-transform:none">All</a></h3>
+      <% brands.forEach((b, i) => { %><a href="/franchise/<%= b.slug %>" class="lb-row"><span class="lb-rank"><%= i + 1 %></span><span><b><%= b.name %></b><small><%= b.model %> · <%= H.lakhs(b.investment_min) %>+</small></span><span><small>Success</small><b style="color:var(--green)"><%= b.success_rate %>%</b></span><%- H.spark(b.growth_data, 120, 34) %></a><% }) %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

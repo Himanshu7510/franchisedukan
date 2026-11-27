@@ -38,7 +38,22 @@ const W = 640, Hh = 240, pad = 34; const maxV = Math.max(1, ...growth.map(g => g
         <div class="fact"><small>Cities</small><b><%= brand.cities %></b></div>
         <div class="fact"><small>Established</small><b><%= brand.established || '—' %></b></div>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)">
+        <div><small class="muted" style="font-weight:800;font-size:.72rem;text-transform:uppercase">Franchise model</small><br><b style="font-size:1.1rem;color:var(--navy)"><%= brand.model %></b><% if (brand.revenue_share) { %><br><small class="muted">💰 <%= brand.revenue_share %></small><% } %></div>
+        <button class="btn btn-outline btn-sm" data-enquire data-type="better_offer" data-brand="<%= brand.id %>" data-title="Get a better offer on <%= brand.name %>" data-sub="We negotiate with the brand on your behalf — lower fee, extra support or flexible payment.">🏷️ Get Better Offer</button>
+      </div>
     </div>
+
+    <% const ops = String(brand.opportunity_types || 'Unit Franchise').split(',').map(x => x.trim()).filter(Boolean); if (ops.includes('Master Franchise') || ops.includes('Distributorship')) { %>
+    <div class="panel reveal">
+      <h2>Opportunities Available</h2>
+      <div class="opps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div class="opp"><div class="oi">🏪</div><h3>Unit Franchise</h3><p>Investment <%= H.lakhs(brand.investment_min) %> – <%= H.lakhs(brand.investment_max) %></p><button class="btn btn-navy btn-sm" data-enquire data-type="brand_enquiry" data-brand="<%= brand.id %>" data-title="Unit franchise: <%= brand.name %>">Apply</button></div>
+        <% if (ops.includes('Master Franchise')) { %><div class="opp featured"><div class="oi">👑</div><h3>Master Franchise</h3><p><%= brand.master_territory || 'City / state master rights' %><%= brand.master_fee ? ' · Fee ' + H.lakhs(brand.master_fee) : '' %></p><button class="btn btn-gold btn-sm" data-enquire data-type="master_franchise" data-brand="<%= brand.id %>" data-title="Master franchise: <%= brand.name %>">Apply for Master</button></div><% } %>
+        <% if (ops.includes('Distributorship')) { %><div class="opp"><div class="oi">🚚</div><h3>Distributorship</h3><p><%= brand.distributor_investment ? 'Investment ' + H.lakhs(brand.distributor_investment) : '' %><%= brand.distributor_margin ? ' · Margin ' + brand.distributor_margin : '' %></p><button class="btn btn-navy btn-sm" data-enquire data-type="distributorship" data-brand="<%= brand.id %>" data-title="Distributorship: <%= brand.name %>">Apply as Distributor</button></div><% } %>
+      </div>
+    </div>
+    <% } %>
 
     <div class="panel reveal" id="trust">
       <h2>Brand Trust Score</h2>
