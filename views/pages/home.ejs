@@ -76,18 +76,87 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 
 
 <!-- OPPORTUNITIES & MODELS -->
-<section class="section bg-cream" id="opportunities">
+<section class="section bg-cream" id="business-models">
   <div class="container">
-    <div class="section-head center reveal"><span class="eyebrow">Choose your path</span><h2>Every Way To <span class="text-gold">Own A Business</span></h2><p>Unit franchise, master franchise, distributorship or a running outlet — pick the model that fits your budget and involvement.</p></div>
+    <div class="explore-switch reveal"><a href="#business-models" class="on"><span>01</span> Franchise Business Model</a><a href="#business-categories"><span>02</span> Franchise Business Categories</a></div>
+    <div class="section-head center reveal"><span class="eyebrow">01 · Franchise Business Model</span><h2>Choose Your <span class="text-gold">Business Model</span></h2><p>How do you want to own the business? Pick an opportunity type, then the ownership & operation model that suits your budget and involvement.</p></div>
     <div class="opps stagger">
       <a href="/franchises" class="opp"><span class="count"><%= opp.unit %> brands</span><div class="oi">🏪</div><h3>Unit Franchise</h3><p>Open a single outlet of a proven brand in your city.</p><span class="more" style="font-weight:800;color:var(--navy)">Explore →</span></a>
       <a href="/master-franchise" class="opp featured"><span class="count"><%= opp.master %> brands</span><div class="oi">👑</div><h3>Master Franchise</h3><p><%= s.master_text %></p><span class="more" style="font-weight:800;color:var(--gold-2)">View master rights →</span></a>
       <a href="/distributorship" class="opp"><span class="count"><%= opp.distributor %> brands</span><div class="oi">🚚</div><h3>Distributorship</h3><p><%= s.distributor_text %></p><span class="more" style="font-weight:800;color:var(--navy)">Become distributor →</span></a>
       <a href="/resell-franchise" class="opp"><span class="count"><%= opp.resale %> outlets</span><div class="oi">🔁</div><h3>Running Franchise</h3><p>Buy an outlet that already has customers — or list yours for resale in minutes.</p><span class="more" style="font-weight:800;color:var(--navy)">Buy / sell →</span></a>
     </div>
-    <div class="section-head center reveal" style="margin:60px 0 0"><span class="eyebrow">Franchise models</span><h2 style="font-size:clamp(1.7rem,3vw,2.3rem)">Own It, Run It, Or Earn A Share</h2></div>
+    <div class="section-head center reveal" style="margin:60px 0 0"><span class="eyebrow">Ownership & operation models</span><h2 style="font-size:clamp(1.7rem,3vw,2.3rem)">Own It, Run It, Or Earn A Share</h2></div>
     <div class="models stagger">
       <% H.MODELS.forEach(m => { %><div class="model"><b><%= m.label %></b><p><%= m.desc %></p><a href="/franchises?model=<%= encodeURIComponent(m.key) %>">See <%= m.label %> brands →</a></div><% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="business-categories">
+  <div class="container">
+    <div class="explore-switch reveal"><a href="#business-models"><span>01</span> Franchise Business Model</a><a href="#business-categories" class="on"><span>02</span> Franchise Business Categories</a></div>
+    <div class="section-head center reveal"><span class="eyebrow">02 · Franchise Business Categories</span><h2>Choose Your <span class="text-gold">Industry</span></h2><p>Explore franchise brands by business category — from food & beverage to education, retail, beauty and more.</p></div>
+    <div class="cat-show stagger">
+      <% catCounts.forEach(c => { %>
+      <a href="/franchises?category=<%= c.slug %>" class="cat-card">
+        <span class="cc-ico"><%- H.icon(c.icon, 30) %></span>
+        <b><%= c.name %></b>
+        <small><%= c.n %> brand<%= c.n === 1 ? '' : 's' %><%= c.min_inv ? ' · from ' + H.lakhs(c.min_inv) : '' %></small>
+        <% if (c.top) { %><em><%= c.top %></em><% } %>
+        <span class="cc-go">Explore →</span>
+      </a>
+      <% }) %>
+    </div>
+    <div class="section-head center reveal" style="margin:70px 0 30px"><span class="eyebrow">Browse by budget</span><h2>Investment Range</h2></div>
+    <div class="inv stagger">
+      <% H.INVESTMENT_RANGES.forEach(r => { %><a href="/franchises?investment=<%= r.key %>"><small>Investment</small><b><%= r.label %></b></a><% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- REFER & EARN -->
+<section class="section refer" id="refer-earn">
+  <div class="hero-grid-bg"></div>
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">Referral earning</span><h2 style="color:#fff">Refer &amp; <span class="text-gold">Earn Commission</span></h2><p style="color:#c9d4e6">Know someone who wants to start a business, or a shop that's vacant? Refer them to FranchiseDukan and earn on every successful deal.</p></div>
+    <div class="refer-grid">
+      <div>
+        <div class="earn-ways stagger">
+          <div class="ew"><span class="ew-i">👤</span><div><b>Refer an Investor</b><p>They buy a franchise through us</p></div><strong><%= s.commission_investor_pct %></strong></div>
+          <div class="ew"><span class="ew-i">🏬</span><div><b>Refer a Property</b><p>It gets leased to a franchise brand</p></div><strong><%= s.commission_property_pct %></strong></div>
+          <div class="ew"><span class="ew-i">🏷️</span><div><b>Refer a Brand</b><p>The brand sells a franchise via us</p></div><strong>Bonus per deal</strong></div>
+          <div class="ew"><span class="ew-i">🤝</span><div><b>Channel Partner</b><p>Brokers, CAs & consultants city-wise</p></div><strong>Recurring income</strong></div>
+        </div>
+        <div class="steps-line reveal">
+          <div><span>1</span><b>Share details</b><small>Investor or property</small></div>
+          <div><span>2</span><b>We close the deal</b><small>Track status updates</small></div>
+          <div><span>3</span><b>Get paid</b><small>Commission on closure</small></div>
+        </div>
+      </div>
+      <div class="refer-card reveal d2">
+        <div class="calc" data-refcalc>
+          <h3>Earnings Calculator</h3>
+          <div class="row"><label>Closed deals per month <b data-r="n"></b></label><input type="range" name="ref_n" min="1" max="10" value="2"></div>
+          <div class="row"><label>Avg. franchise fee <b data-r="fee"></b></label><input type="range" name="ref_fee" min="1" max="20" value="3"></div>
+          <div class="calc-out"><small>You could earn up to</small><b data-r="out">₹0</b><small>per year*</small></div>
+          <p class="calc-note">*Illustration at up to 5% of franchise fee on closed deals. Actual commission depends on the brand and deal.</p>
+        </div>
+        <form action="/lead" method="post" data-ajax class="ref-form">
+          <input type="hidden" name="type" value="investor_referral">
+          <div class="form-grid">
+            <div class="field"><label>Your name <i>*</i></label><input name="referrer_name" required></div>
+            <div class="field"><label>Your mobile <i>*</i></label><input name="referrer_phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+            <div class="field"><label>Investor name <i>*</i></label><input name="name" required></div>
+            <div class="field"><label>Investor mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+            <div class="field full"><label>Investor city <i>*</i></label><input name="city" required></div>
+          </div>
+          <%- include('../partials/track') %>
+          <button class="btn btn-gold btn-block" style="margin-top:12px">Submit Referral & Earn</button>
+          <a href="/earn-commission" class="ref-more">Refer a property or become a partner →</a>
+        </form>
+      </div>
     </div>
   </div>
 </section>
@@ -131,22 +200,6 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
           <button class="btn btn-gold btn-block" style="margin-top:14px">Get My Better Offer</button>
         </form>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- CATEGORIES -->
-<section class="section">
-  <div class="container">
-    <div class="section-head center reveal"><span class="eyebrow">Browse by industry</span><h2>Popular Categories</h2></div>
-    <div class="cats stagger">
-      <% catCounts.forEach(c => { %>
-      <a href="/franchises?category=<%= c.slug %>" class="cat-tile"><span class="ci"><%- H.icon(c.icon, 26) %></span><span><b><%= c.name %></b><small><%= c.n %> brands</small></span></a>
-      <% }) %>
-    </div>
-    <div class="section-head center reveal" style="margin:70px 0 30px"><span class="eyebrow">Browse by budget</span><h2>Investment Range</h2></div>
-    <div class="inv stagger">
-      <% H.INVESTMENT_RANGES.forEach(r => { %><a href="/franchises?investment=<%= r.key %>"><small>Investment</small><b><%= r.label %></b></a><% }) %>
     </div>
   </div>
 </section>

@@ -57,7 +57,10 @@ router.get('/', (req, res) => {
   const featured = all(`${BRAND_SQL} WHERE b.status='approved' AND b.featured=1 ORDER BY b.id DESC LIMIT 8`);
   const trending = all(`${BRAND_SQL} WHERE b.status='approved' ORDER BY b.trending DESC, b.views DESC LIMIT 6`);
   const topRated = all(`${BRAND_SQL} WHERE b.status='approved' ORDER BY rating DESC NULLS LAST, b.success_rate DESC LIMIT 4`);
-  const catCounts = all(`SELECT c.*, (SELECT COUNT(*) FROM brands b WHERE b.category_id=c.id AND b.status='approved') n FROM categories c WHERE active=1 ORDER BY sort`);
+  const catCounts = all(`SELECT c.*, (SELECT COUNT(*) FROM brands b WHERE b.category_id=c.id AND b.status='approved') n,
+    (SELECT MIN(investment_min) FROM brands b WHERE b.category_id=c.id AND b.status='approved') min_inv,
+    (SELECT GROUP_CONCAT(name, ' · ') FROM (SELECT name FROM brands b WHERE b.category_id=c.id AND b.status='approved' ORDER BY featured DESC, success_rate DESC LIMIT 2)) top
+    FROM categories c WHERE active=1 ORDER BY sort`);
   const properties = all(`SELECT * FROM properties WHERE status='approved' ORDER BY featured DESC, id DESC LIMIT 3`);
   const resales = all(`SELECT * FROM resales WHERE status='approved' ORDER BY featured DESC, id DESC LIMIT 3`);
   const testimonials = all('SELECT * FROM testimonials WHERE active=1 ORDER BY sort');

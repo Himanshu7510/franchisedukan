@@ -30,13 +30,21 @@
     <a href="/" class="logo" aria-label="<%= s.site_name %> home"><img src="<%= s.logo %>" alt="<%= s.site_name %>" width="200" height="98"></a>
     <ul class="menu" id="menu">
       <li><a href="/franchises" class="<%= ['/franchises','/master-franchise','/distributorship'].includes(path)||path.startsWith('/franchise/')?'active':'' %>">Buy Franchise ▾</a>
-        <ul class="dropdown">
-          <li><a href="/franchises">🏪 <span><b>All Franchises</b><br><small>Unit franchise · FOFO / FOCO</small></span></a></li>
-          <li><a href="/master-franchise">👑 <span><b>Master Franchise</b><br><small>City / state rights</small></span></a></li>
-          <li><a href="/distributorship">🚚 <span><b>Distributorship</b><br><small>Low investment, steady margin</small></span></a></li>
-          <li><a href="/resell-franchise">🔁 <span><b>Running Franchise (Resale)</b><br><small>Buy an outlet with revenue</small></span></a></li>
-          <% navCategories.slice(0,6).forEach(c => { %><li><a href="/franchises?category=<%= c.slug %>"><%- H.icon(c.icon, 18) %> <%= c.name %></a></li><% }) %>
-        </ul>
+        <div class="dropdown mega">
+          <div class="mega-col">
+            <h6>Franchise Business Model</h6>
+            <a href="/franchises?type=Unit+Franchise"><span class="mi">🏪</span> <span><b>Unit Franchise</b><small>Single outlet in your city</small></span></a>
+            <a href="/master-franchise"><span class="mi">👑</span> <span><b>Master Franchise</b><small>City / state rights</small></span></a>
+            <a href="/distributorship"><span class="mi">🚚</span> <span><b>Distributorship</b><small>Low investment, steady margin</small></span></a>
+            <a href="/resell-franchise"><span class="mi">🔁</span> <span><b>Running Franchise (Resale)</b><small>Buy an outlet with revenue</small></span></a>
+            <div class="mega-models"><small style="width:100%;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:.66rem">Ownership models</small><% H.MODELS.forEach(m => { %><a href="/franchises?model=<%= encodeURIComponent(m.key) %>"><%= m.label %></a><% }) %></div>
+          </div>
+          <div class="mega-col">
+            <h6>Franchise Business Categories</h6>
+            <% navCategories.forEach(c => { %><a href="/franchises?category=<%= c.slug %>"><span class="mi"><%- H.icon(c.icon, 18) %></span> <span><b><%= c.name %></b></span></a><% }) %>
+            <a href="/franchises" class="mega-all">View all brands →</a>
+          </div>
+        </div>
       </li>
       <li><a href="/list-your-brand" class="<%= path==='/list-your-brand'?'active':'' %>">List Your Brand</a></li>
       <li><a href="/invest" class="<%= ['/invest','/find-investor','/franchise-loan'].includes(path)?'active':'' %>">Investors ▾</a>

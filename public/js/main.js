@@ -152,6 +152,18 @@
   const peek = $('#mascotPeek');
   if (peek) setTimeout(() => peek.classList.add('show'), 6000);
 
+  // ---------- Referral earnings calculator ----------
+  $$('[data-refcalc]').forEach(w => {
+    const n = $('[name=ref_n]', w), f = $('[name=ref_fee]', w);
+    const calc = () => {
+      $('[data-r=n]', w).textContent = n.value;
+      $('[data-r=fee]', w).textContent = '₹' + f.value + ' L';
+      const yr = n.value * f.value * 100000 * 0.05 * 12;
+      $('[data-r=out]', w).textContent = '₹' + Math.round(yr).toLocaleString('en-IN');
+    };
+    [n, f].forEach(i => i.addEventListener('input', calc)); calc();
+  });
+
   // ---------- Animated guide video ----------
   // Transparent WebM (VP9 alpha) is not supported by Safari/iOS, so show the still image there.
   const isSafari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
