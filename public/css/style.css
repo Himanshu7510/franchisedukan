@@ -847,3 +847,112 @@ html,body{overflow-x:hidden;max-width:100%}
 main>.section:not(:first-child),main>section.section~section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .badge.gold{background:#B07A0E}
 @media (max-width:1200px){.menu,.menu-open .menu{top:var(--menu-top,78px)!important;inset:auto 0 0 0;height:calc(100dvh - var(--menu-top,78px))!important}}
+
+/* ---------- Brand Building Consulting ---------- */
+.consult-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.consult-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:30px 26px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);overflow:hidden;transition:.35s var(--ease)}
+.consult-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:transparent}
+.consult-card::before{content:"";position:absolute;left:0;top:0;height:4px;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));transition:width .5s var(--ease)}
+.consult-card:hover::before{width:100%}
+.cs-num{position:absolute;top:16px;right:20px;font-family:var(--display);font-size:2.6rem;font-weight:700;color:var(--gold);opacity:.18;line-height:1}
+.cs-ico{width:60px;height:60px;border-radius:18px;background:var(--gold-soft);display:grid;place-items:center;font-size:1.8rem;margin-bottom:16px;transition:transform .4s var(--ease)}
+.consult-card:hover .cs-ico{transform:rotate(-8deg) scale(1.08);background:var(--navy)}
+.consult-card h3{font-size:1.35rem;margin-bottom:8px}
+.consult-card p{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.consult-card ul{list-style:none;display:grid;gap:6px;margin-bottom:18px}
+.consult-card li{font-size:.86rem;font-weight:700;display:flex;gap:8px}
+.consult-card li::before{content:"✓";color:var(--green);font-weight:900}
+.consult-card .btn{margin-top:auto}
+.consult-home{background:linear-gradient(180deg,#fff,var(--cream))}
+@media (max-width:1080px){.consult-grid{grid-template-columns:1fr 1fr}}
+
+/* ---------- Mobile: bottom bar with WhatsApp + Call (no floating buttons over content) ---------- */
+@media (max-width:680px){
+  .fab{display:none}
+  .mobile-bar{grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -10px rgba(15,43,86,.25)}
+  .mobile-bar a{font-size:.66rem}
+  .mobile-bar .mb-wa{color:#128C4B;font-weight:800}
+  .mobile-bar .mb-wa span{width:52px;height:52px;border-radius:50%;background:#25D366;display:grid;place-items:center;margin-top:-26px;border:4px solid #fff;box-shadow:0 8px 18px -6px rgba(37,211,102,.7);animation:waPulse 2.4s infinite}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  footer.site{padding-bottom:20px}
+}
+
+/* ---------- Mobile: centre-aligned content on every page ---------- */
+@media (max-width:680px){
+  .hero-anim,.page-hero .container,.bd-head,.section-head,.section-head>div,.cta,.commission>div,.offer>div:first-child,.loan-band>div:first-child,.trust-grid>div:first-child,.refer .section-head,.split-box,.empty,.prose h1,.prose h2{text-align:center}
+  .hero-cta,.hero-links,.hero-trust,.crumbs,.bd-cta,.chips,.badges{justify-content:center}
+  .section-head{flex-direction:column;align-items:center}
+  .section-head .btn{align-self:center}
+  .hero-cta{flex-direction:column;align-items:stretch}
+  .hero-cta .btn{width:100%}
+  .hero-badge{margin-left:auto;margin-right:auto}
+  .eyebrow{justify-content:center}
+  .page-hero p,.hero p.lead{margin-left:auto;margin-right:auto}
+  .bd-head{align-items:center}
+  .bd-head .rating{justify-content:center}
+  .badges{position:static}
+  .bd-head .badges{justify-content:center}
+  /* cards */
+  .service,.opp,.model,.tp,.step,.role,.tcard,.price-card,.cat-card,.consult-card,.post-card .pc-body,.lcard .lc-body,.bbody,.tcard2,.fact,.ew,.steps-line div{text-align:center}
+  .service .ico,.opp .oi,.tp .ti,.step .si,.cs-ico,.cc-ico{margin-left:auto;margin-right:auto}
+  .consult-card,.cat-card{align-items:center}
+  .consult-card ul{justify-items:center}
+  .cat-card .cc-ico{margin-bottom:8px}
+  .who{justify-content:center}
+  .tcard .rating,.bbody .rating{justify-content:center}
+  .price-card ul{justify-items:center;text-align:left}
+  .lcard .loc{justify-content:center}
+  .lcard .kv,.bbody .kv{text-align:center}
+  .bbody .trust-row{flex-direction:column;align-items:stretch;gap:8px}
+  .growth-mini{text-align:center}.growth-mini .spark{margin:0 auto}
+  .bactions{justify-content:center}
+  .blogo{left:50%;transform:translateX(-50%)}
+  .checks{justify-items:center}.checks li{text-align:left}
+  .ew{grid-template-columns:1fr;justify-items:center;gap:6px}
+  .ew strong{grid-column:auto;text-align:center;max-width:none}
+  .com-cards,.com-card{text-align:left}
+  .split-box .lcard .lc-body{align-items:center}
+  .split-box div[style*="display:flex"]{justify-content:center}
+  .form-card>h3,.form-card>p,.form-card>.eyebrow{text-align:center;display:block}
+  .emi h3,.calc h3{text-align:center}
+  .faq summary{text-align:left}
+  /* toolbars & filters: full width, centred */
+  .toolbar{flex-direction:column;align-items:stretch;text-align:center}
+  .toolbar>div{display:grid!important;grid-template-columns:1fr;gap:8px}
+  .toolbar>div select,.toolbar>div input{width:100%}
+  .toolbar>div .btn{grid-column:1/-1}
+  .toolbar>div select:only-of-type{grid-column:auto}
+  .toolbar select{width:100%}
+  /* investment range cards: arrow never covers text */
+  .inv a{padding:20px 16px 40px;text-align:center}
+  .inv b{font-size:1.35rem;line-height:1.15}
+  .inv a::after{right:50%;transform:translateX(50%);bottom:10px}
+  .inv a:hover::after{transform:translateX(50%) translateY(2px)}
+  .inv a:last-child{grid-column:1/-1}
+  /* footer */
+  .foot-grid{text-align:center;gap:30px}
+  footer .logo img{margin-left:auto;margin-right:auto}
+  footer .socials{justify-content:center}
+  .foot-contact li{justify-content:center;text-align:center}
+  .newsletter{max-width:360px;margin-left:auto;margin-right:auto}
+  .foot-bottom{flex-direction:column;align-items:center;text-align:center}
+  /* listing/detail pages */
+  .filters h4{text-align:center}
+  .radio-pills{justify-content:center}
+  .highlights{justify-items:center}
+  .review-head{flex-direction:column;align-items:center;text-align:center}
+  .review{text-align:center}
+  .dist-row{text-align:left}
+}
+@media (max-width:680px){
+  .consult-grid{grid-template-columns:1fr;gap:14px}
+  .consult-card{padding:24px 20px}
+  .consult-card h3{font-size:1.2rem}
+  .bcover .badges,.lc-img .badges{position:absolute;top:10px;left:10px;right:10px;justify-content:center}
+}
+@media (max-width:680px){
+  #pr-grid>div:first-child,#rs-grid>div:first-child,#lb-grid>div:first-child,#loan-grid>div:first-child,#faq-grid .section-head,#consult-form .trust-grid>div:first-child{text-align:center}
+  #pr-grid .checks,#rs-grid .checks,#lb-grid .checks{justify-items:center}
+  .step .si{margin-left:auto;margin-right:auto}
+  .steps{text-align:center!important}
+}

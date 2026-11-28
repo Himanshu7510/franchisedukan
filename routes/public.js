@@ -133,7 +133,7 @@ router.post('/list-your-brand', upload.single('logo'), spamGuard, async (req, re
 });
 
 // ---------- GENERIC LEAD ENDPOINT ----------
-const ALLOWED = ['master_franchise', 'distributorship', 'better_offer', 'find_investor', 'invest', 'brand_enquiry', 'loan', 'resale_enquiry', 'property_enquiry', 'investor_referral', 'property_referral', 'partner', 'expert', 'investor', 'contact'];
+const ALLOWED = ['brand_consulting', 'master_franchise', 'distributorship', 'better_offer', 'find_investor', 'invest', 'brand_enquiry', 'loan', 'resale_enquiry', 'property_enquiry', 'investor_referral', 'property_referral', 'partner', 'expert', 'investor', 'contact'];
 router.post('/lead', spamGuard, async (req, res) => {
   const type = ALLOWED.includes(req.body.type) ? req.body.type : 'contact';
   if (!req.body.name || !req.body.phone) {
@@ -214,6 +214,13 @@ Object.entries(OPP_PAGES).forEach(([slug, o]) => {
   });
 });
 
+// ---------- BRAND BUILDING CONSULTING ----------
+router.get('/brand-consulting', (req, res) => {
+  const faqs = all("SELECT * FROM faqs WHERE active=1 AND page='consulting' ORDER BY sort");
+  const schema = { '@context': 'https://schema.org', '@type': 'Service', name: res.locals.s.consulting_title, provider: { '@type': 'Organization', name: res.locals.s.site_name }, areaServed: 'IN', hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Franchise consulting', itemListElement: H.CONSULTING.map(c => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: c.title, description: c.desc } })) } };
+  res.render('pages/consulting', { faqs, schema, meta: meta('Brand Building & Franchise Consulting Services | ' + res.locals.s.site_name, res.locals.s.consulting_text) });
+});
+
 // ---------- INVESTORS ----------
 router.get('/find-investor', (req, res) => res.render('pages/find-investor', { meta: meta('Find Investors for Your Brand or Business | ' + res.locals.s.site_name, res.locals.s.find_investor_text) }));
 router.get('/invest', (req, res) => {
@@ -252,7 +259,7 @@ router.get('/robots.txt', (req, res) => {
 });
 router.get('/sitemap.xml', (req, res) => {
   const base = (res.locals.s.site_url || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const urls = ['/', '/franchises', '/master-franchise', '/distributorship', '/find-investor', '/invest', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
+  const urls = ['/', '/brand-consulting', '/franchises', '/master-franchise', '/distributorship', '/find-investor', '/invest', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
   all("SELECT slug FROM categories WHERE active=1").forEach(r => urls.push({ u: '/franchises?category=' + r.slug, p: '0.7' }));
   all("SELECT slug, created_at FROM brands WHERE status='approved'").forEach(r => urls.push({ u: '/franchise/' + r.slug, p: '0.9', d: r.created_at }));
   all("SELECT slug FROM properties WHERE status='approved'").forEach(r => urls.push({ u: '/property/' + r.slug, p: '0.6' }));

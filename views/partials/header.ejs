@@ -45,7 +45,13 @@
           </div>
         </div>
       </li>
-      <li><a href="/list-your-brand" class="<%= path==='/list-your-brand'?'active':'' %>">List Your Brand</a></li>
+      <li><a href="/list-your-brand" class="<%= ['/list-your-brand','/brand-consulting'].includes(path)?'active':'' %>">For Brands ▾</a>
+        <ul class="dropdown">
+          <li><a href="/list-your-brand"><span class="mi">🏷️</span> <span><b>List Your Brand (Free)</b><br><small>Get investor leads</small></span></a></li>
+          <li><a href="/brand-consulting"><span class="mi">🏗️</span> <span><b>Brand Building Consulting</b><br><small>Franchise your business</small></span></a></li>
+          <li><a href="/find-investor"><span class="mi">🔍</span> <span><b>Find Investor</b><br><small>Raise funds for expansion</small></span></a></li>
+        </ul>
+      </li>
       <li><a href="/invest" class="<%= ['/invest','/find-investor','/franchise-loan'].includes(path)?'active':'' %>">Investors ▾</a>
         <ul class="dropdown">
           <li><a href="/invest">💼 <span><b>Invest in a Brand</b><br><small>Get a shortlist for your budget</small></span></a></li>

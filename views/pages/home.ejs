@@ -16,7 +16,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
         <a href="/franchises" class="btn btn-gold"><%= s.hero_cta_primary %> →</a>
         <a href="/list-your-brand" class="btn btn-ghost"><%= s.hero_cta_secondary %></a>
       </div>
-      <div class="hero-links"><a href="/master-franchise">👑 Master Franchise</a><a href="/distributorship">🚚 Distributorship</a><a href="/property-on-lease#list">🏬 List Property for Lease</a><a href="/resell-franchise#sell">🔁 Resell Franchise</a><a href="/find-investor">🔍 Find Investor</a></div>
+      <div class="hero-links"><a href="/master-franchise">👑 Master Franchise</a><a href="/distributorship">🚚 Distributorship</a><a href="/property-on-lease#list">🏬 List Property for Lease</a><a href="/resell-franchise#sell">🔁 Resell Franchise</a><a href="/find-investor">🔍 Find Investor</a><a href="/brand-consulting">🏗️ Brand Consulting</a></div>
       <form class="search-box" action="/franchises" method="get" role="search">
         <div class="sf"><label for="q">Brand or keyword</label><input id="q" name="q" placeholder="e.g. Chai, Salon, Education"></div>
         <div class="sf"><label for="hc">Category</label><select id="hc" name="category"><option value="">All categories</option><% navCategories.forEach(c => { %><option value="<%= c.slug %>"><%= c.name %></option><% }) %></select></div>
@@ -74,6 +74,24 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
   </div>
 </section>
 
+
+<!-- BRAND CONSULTING -->
+<section class="section consult-home" id="brand-consulting">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">For business owners</span><h2><%= s.consulting_title %></h2><p><%= s.consulting_text %></p></div><a href="/brand-consulting" class="btn btn-navy">Explore Consulting →</a></div>
+    <div class="consult-grid stagger">
+      <% H.CONSULTING.forEach((c, i) => { %>
+      <a href="/brand-consulting#services" class="consult-card">
+        <span class="cs-num">0<%= i + 1 %></span>
+        <div class="cs-ico"><%= c.icon %></div>
+        <h3><%= c.title %></h3>
+        <p><%= c.desc %></p>
+      </a>
+      <% }) %>
+    </div>
+    <div class="center" style="margin-top:30px"><button class="btn btn-gold" data-enquire data-type="brand_consulting" data-title="Book a Free Brand Consultation" data-sub="Tell us about your business — our franchise consultant will call you.">Book Free Consultation</button></div>
+  </div>
+</section>
 
 <!-- OPPORTUNITIES & MODELS -->
 <section class="section bg-cream" id="business-models">

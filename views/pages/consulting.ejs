@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <%- include('../partials/mascot-video', { cls: 'mv-page' }) %>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / Brand Building Consulting</div>
+    <span class="badge gold" style="margin-bottom:14px">🏗️ For business owners & brands</span>
+    <h1><%= s.consulting_title %></h1>
+    <p><%= s.consulting_text %></p>
+    <div class="hero-cta" style="margin-top:24px"><a href="#consult-form" class="btn btn-gold">Book Free Consultation</a><a href="#services" class="btn btn-ghost">View Services</a></div>
+  </div>
+</section>
+
+<section class="section" id="services" style="padding-top:64px">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">What we do</span><h2>From Business To <span class="text-gold">Franchise Brand</span></h2><p>End-to-end support to turn your business into a franchise that investors want to buy.</p></div>
+    <div class="consult-grid stagger">
+      <% H.CONSULTING.forEach((c, i) => { %>
+      <div class="consult-card">
+        <span class="cs-num">0<%= i + 1 %></span>
+        <div class="cs-ico"><%= c.icon %></div>
+        <h3><%= c.title %></h3>
+        <p><%= c.desc %></p>
+        <ul><% c.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul>
+        <button class="btn btn-outline btn-sm" data-enquire data-type="brand_consulting" data-title="<%= c.title %>" data-sub="Tell us about your business — our franchise consultant will call you.">Enquire</button>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-cream">
+  <div class="container">
+    <div class="section-head center reveal"><span class="eyebrow">How it works</span><h2>Your Franchise Journey</h2></div>
+    <div class="steps" style="text-align:left">
+      <div class="step"><div class="si">🔍</div><b>Free Assessment</b><p>We study your business, numbers and market to check franchise readiness.</p></div>
+      <div class="step"><div class="si">🧩</div><b>Build The Model</b><p>Brand positioning, franchise model, fees, ROI and territory plan.</p></div>
+      <div class="step"><div class="si">📑</div><b>Documents & SOPs</b><p>Agreement, operations manual, training and marketing kit.</p></div>
+      <div class="step"><div class="si">🚀</div><b>Launch & Sell</b><p>Lead generation on FranchiseDukan, investor meetings and deal closure.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="consult-form">
+  <div class="container trust-grid" style="align-items:start">
+    <div class="reveal">
+      <span class="eyebrow">Free consultation</span>
+      <h2 style="margin:8px 0 18px">Ready To Franchise Your Business?</h2>
+      <ul class="checks"><li>One-on-one session with a franchise expert</li><li>Honest franchise-readiness review</li><li>Clear plan, timeline and proposal</li><li>Your brand listed free on FranchiseDukan</li></ul>
+      <% if (faqs.length) { %><div class="faq" style="margin-top:20px"><% faqs.forEach(f => { %><details><summary><%= f.question %></summary><p><%= f.answer %></p></details><% }) %></div><% } %>
+    </div>
+    <div class="form-card reveal d2">
+      <h3 style="margin-bottom:16px">Book Your Free Consultation</h3>
+      <form action="/lead" method="post" data-ajax>
+        <input type="hidden" name="type" value="brand_consulting">
+        <div class="form-grid">
+          <div class="field"><label>Your name <i>*</i></label><input name="name" required></div>
+          <div class="field"><label>Mobile / WhatsApp <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field"><label>Business / brand name <i>*</i></label><input name="business_name" required></div>
+          <div class="field"><label>Category</label><select name="category"><% navCategories.forEach(c => { %><option><%= c.name %></option><% }) %><option>Other</option></select></div>
+          <div class="field"><label>Current outlets</label><select name="current_outlets"><option>1 outlet</option><option>2 – 5 outlets</option><option>6 – 20 outlets</option><option>20+ outlets</option><option>Not started yet</option></select></div>
+          <div class="field full"><label>Services you need</label><div class="radio-pills"><% H.CONSULTING.forEach(c => { %><label><input type="checkbox" name="services_needed" value="<%= c.title %>"><span><%= c.title %></span></label><% }) %></div></div>
+          <div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City</label><input name="city"></div>
+          <div class="field full"><label>Tell us about your business</label><textarea name="message" rows="3"></textarea></div>
+        </div>
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold btn-block" style="margin-top:16px">Book Free Consultation</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>
