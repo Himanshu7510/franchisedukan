@@ -31,8 +31,12 @@ app.use(session({
   keys: [process.env.SESSION_SECRET || fs.readFileSync(secretFile, 'utf8')],
   httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 12, secure: process.env.COOKIE_SECURE === '1' || IS_VERCEL,
 }));
-// Uploaded images (on Vercel they live in /tmp — use a persistent store for production)
-app.use('/uploads', express.static(require('./lib/upload').UPLOAD_DIR, { maxAge: '7d' }));
+// Uploaded images: local folder; on Vercel they are also kept in private Blob storage and restored on demand
+const persist = require('./lib/persist');
+const { UPLOAD_DIR } = require('./lib/upload');
+app.use('/uploads', persist.uploadsFallback(UPLOAD_DIR), express.static(UPLOAD_DIR, { maxAge: '7d' }));
+// Database persistence (Vercel Blob) — loads the latest saved data, saves after every change
+app.use(persist.middleware());
 
 // Globals for every view
 app.use((req, res, next) => {

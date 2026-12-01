@@ -104,3 +104,9 @@ Set a `SESSION_SECRET` environment variable in Vercel so admin logins stay valid
 - Partners log in at **/partner/login** to see their referrals, commission % and amount, payout status, monthly earnings, submit new referrals, and add UPI/bank details.
 - Public referrals sent from a partner's mobile number are linked to that partner automatically.
 - On a lead: link partner → enter deal value → commission % → amount auto-calculates → set Approved → Paid (or use "Mark paid" on the Commissions page).
+
+## Data storage on Vercel (keeps data across restarts)
+Vercel's servers start fresh regularly, so the site keeps its database and uploaded images in **private Vercel Blob storage**:
+1. Vercel → project **franchisedukan** → **Storage** → **Create** → **Blob** → access **Private** → connect to this project (adds `BLOB_READ_WRITE_TOKEN`).
+2. Redeploy. The first visit saves the database; after that every change is saved before the page responds and restored after any restart.
+Without `BLOB_READ_WRITE_TOKEN` the site still works, but data resets when Vercel restarts it. See `lib/persist.js`.
