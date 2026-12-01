@@ -61,6 +61,8 @@
 
 <section class="section" style="padding-top:44px">
   <div class="container">
+    <details class="cmp-pick-box" open<%= brands.length > 1 ? ' data-collapse' : '' %>>
+    <summary class="cmp-pick-sum"><span>⚖️ <%= brands.length > 1 ? 'Change brands (' + brands.length + ' selected)' : 'Choose brands to compare' %></span><i aria-hidden="true">▾</i></summary>
     <form class="cmp-picker" method="get" action="/compare" id="cmpPicker">
       <% for (let k = 0; k < 4; k++) { const sel = brands[k] ? brands[k].id : ''; %>
       <div class="field"><label for="cmp<%= k %>">Brand <%= k + 1 %></label>
@@ -73,6 +75,7 @@
       <input type="hidden" name="ids" id="cmpIds" value="<%= brands.map(b => b.id).join(',') %>">
       <button class="btn btn-gold">Compare Now ⚖️</button>
     </form>
+    </details>
 
     <% if (brands.length < 2) { %>
     <div class="empty" style="margin-top:30px">
@@ -84,6 +87,7 @@
     <% } else { %>
 
     <div class="cmp-wrap" style="--cols:<%= brands.length %>">
+      <div class="cmp-stick" aria-hidden="true"><% brands.forEach((b, i) => { const pal = palettes[b.id % palettes.length]; %><a href="/franchise/<%= b.slug %>" tabindex="-1"><i style="background:linear-gradient(135deg,<%= pal[0] %>,<%= pal[1] %>)"><%= ini(b.name) %></i><span><%= b.name %></span></a><% }) %></div>
       <table class="cmp-table">
         <thead>
           <tr>

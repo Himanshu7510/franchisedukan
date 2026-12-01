@@ -1117,3 +1117,90 @@ body.has-cmp .refer-tab,body.has-cmp .fab{bottom:90px}
 .cmp-tray{transform:translateY(calc(100% + 120px))}
 .cmp-tray.show{transform:none}
 .cmp-check.on span::before{content:none}
+
+/* ---------- Compare tool: picker box + mobile layout ---------- */
+.cmp-pick-box{border:0}
+.cmp-pick-sum{display:none}
+.cmp-stick{display:none}
+@media (max-width:680px){
+  .pg-compare .refer-tab{display:none}
+  .cmp-pick-box{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .cmp-pick-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none;min-height:48px}
+  .cmp-pick-sum::-webkit-details-marker{display:none}
+  .cmp-pick-sum i{font-style:normal;transition:transform .25s}
+  .cmp-pick-box[open] .cmp-pick-sum i{transform:rotate(180deg)}
+  .cmp-pick-box .cmp-picker{grid-template-columns:1fr;gap:10px;border:0;box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding:14px 16px 16px}
+  .cmp-picker .field{text-align:left}
+  .cmp-picker label{font-size:.78rem}
+  .cmp-picker select{width:100%;font-size:16px;min-height:46px}
+  .cmp-picker .btn{grid-column:auto;width:100%;height:48px}
+
+  /* table → stacked rows: label on top, brand values side by side */
+  .cmp-wrap{overflow:visible;border:0;background:transparent;box-shadow:none;margin-top:18px}
+  .cmp-table,.cmp-table thead,.cmp-table tbody{display:block;min-width:0;width:100%}
+  .cmp-table tr{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+  .cmp-table th,.cmp-table td{display:block;padding:9px 4px;font-size:.8rem;line-height:1.35;border-bottom:0;overflow-wrap:anywhere;min-width:0}
+  .cmp-table thead tr{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);gap:0;overflow:hidden}
+  .cmp-table thead th{position:static;border-bottom:0}
+  .cmp-table thead th+th{border-left:1px solid var(--line)}
+  .cmp-corner{grid-column:1/-1;display:flex!important;align-items:center;justify-content:space-between;padding:12px 14px!important;border-bottom:1px solid var(--line)!important;border-left:0!important;background:var(--cream)!important}
+  .cmp-corner span{font-size:.95rem!important}
+  .cmp-brand{padding:14px 6px 12px!important;display:flex!important;flex-direction:column;align-items:center}
+  .cmp-x{top:6px;right:6px;width:24px;height:24px;font-size:.9rem}
+  .cmp-crown{font-size:.6rem;padding:2px 6px;margin:0 0 6px;white-space:nowrap}
+  .cmp-logo{width:44px;height:44px;border-radius:12px;margin-bottom:8px}
+  .cmp-logo span{font-size:1.05rem}
+  .cmp-name{font-size:.92rem;word-break:break-word}
+  .cmp-brand small{font-size:.7rem;margin:2px 0 6px}
+  .cmp-score{font-size:.66rem;margin-bottom:8px}
+  .cmp-brand .btn{width:100%;max-width:120px;padding:8px 6px;font-size:.76rem;min-height:38px}
+
+  .cmp-table tbody{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .cmp-table tbody tr{border-bottom:1px solid var(--line)}
+  .cmp-table tbody tr:last-child{border-bottom:0}
+  .cmp-table tbody th[scope=row]{grid-column:1/-1;position:static;width:auto;background:#F6F8FB;text-align:left;padding:8px 12px;font-size:.76rem;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .cmp-table tbody th small{display:inline;margin:0;font-size:.6rem;white-space:nowrap}
+  .cmp-table tbody td{padding:10px 4px;text-align:center}
+  .cmp-table tbody td+td{border-left:1px dashed var(--line)}
+  .cmp-group th{grid-column:1/-1;position:static!important;padding:11px 12px!important;font-size:.9rem!important}
+  .best-tag{display:block;width:max-content;margin:4px auto 0;font-size:.56rem;padding:2px 6px}
+  .cmp-table .bar{max-width:none;margin:0 4px}
+  .cmp-table td svg{max-width:100%;height:auto}
+  .cmp-actions td{display:flex!important;flex-direction:column;gap:6px;align-items:stretch;padding:10px 6px!important}
+  .cmp-actions td .btn{max-width:none;margin:0!important;padding:8px 4px;font-size:.74rem;min-height:38px}
+
+  /* pinned brand names while scrolling the rows */
+  .cmp-stick{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));position:sticky;top:var(--hdr-h,64px);z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 20px -12px rgba(15,43,86,.35);margin-bottom:-58px;height:52px;opacity:0;pointer-events:none;transition:opacity .2s}
+  .cmp-stick.on{opacity:1;pointer-events:auto}
+  .cmp-stick a{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;min-width:0;color:var(--ink);font-weight:800;font-size:.72rem}
+  .cmp-stick a+a{border-left:1px solid var(--line)}
+  .cmp-stick i{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:.6rem}
+  .cmp-stick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .cmp-cta{margin-top:22px}
+  .cmp-cta-form input{font-size:16px;min-height:46px}
+  .cmp-cta-form .btn{min-height:48px}
+}
+@media (max-width:380px){
+  .cmp-table th,.cmp-table td{font-size:.74rem}
+  .cmp-stick i{display:none}
+  .cmp-brand .cmp-score{display:none}
+}
+@media (max-width:680px){
+  .cmp-table thead th.cmp-brand{position:relative;padding-top:34px!important}
+  .cmp-table .cmp-group th{width:auto}
+  .cmp-x{top:6px;right:50%;transform:translateX(50%);background:#f1f3f7}
+  .cmp-crown{position:absolute;top:7px;left:4px;right:4px;margin:0;white-space:normal;line-height:1.1;font-size:.55rem;padding:3px 4px;display:none}
+  .cmp-brand:has(.cmp-crown){background:linear-gradient(180deg,#FFF8E8,#fff 60%)}
+  .cmp-brand:has(.cmp-crown) .cmp-logo{box-shadow:0 0 0 3px var(--gold)}
+  .cmp-brand:has(.cmp-crown) .cmp-score::before{content:"🏆 "}
+}
+@media (max-width:680px){.cmp-table .cmp-name{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto}}
+@media (max-width:380px){.cmp-table .cmp-name{font-size:.78rem;letter-spacing:-.2px}}
+@media (max-width:680px){
+  .cmp-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .cmp-chips::-webkit-scrollbar{display:none}
+  .cmp-chip{flex:none;white-space:nowrap;max-width:170px;font-size:.78rem}
+  .cmp-chip{overflow:hidden;text-overflow:ellipsis}
+  .cmp-chip button{flex:none;width:24px;height:24px}
+  .cmp-tray-in .btn{min-height:42px}
+}

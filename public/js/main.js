@@ -214,6 +214,13 @@
       if (ids.length < 2) { e.preventDefault(); toast('Select at least 2 brands to compare.'); }
     });
     $$('[data-cmp-slot]', picker).forEach(s => s.addEventListener('change', () => { if ($$('[data-cmp-slot]', picker).filter(x => x.value).length >= 2) picker.requestSubmit(); }));
+    document.body.classList.add('pg-compare');
+    const box = picker.closest('details');
+    if (box && box.hasAttribute('data-collapse') && innerWidth <= 680) box.open = false;
+    const setHdr = () => { const h = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0; document.documentElement.style.setProperty('--hdr-h', h + 'px'); };
+    const stick = $('.cmp-stick'), thd = $('.cmp-table thead'), tbd = $('.cmp-table tbody');
+    const setStick = () => { if (!stick || !thd) return; const h = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0; stick.classList.toggle('on', innerWidth <= 680 && thd.getBoundingClientRect().bottom < h + 10 && tbd.getBoundingClientRect().bottom > h + 120); };
+    addEventListener('scroll', () => { setHdr(); setStick(); }, { passive: true }); addEventListener('resize', () => { setHdr(); setStick(); }); setHdr(); setStick();
     const shown = $$('[data-cmp-slot]', picker).filter(s => s.value).map(s => ({ id: Number(s.value), name: s.options[s.selectedIndex].text }));
     if (shown.length) { cmp = shown; saveCmp(); }
   }
