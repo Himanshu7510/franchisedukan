@@ -1,0 +1,32 @@
+<% if (slides && slides.length) { %>
+<section class="promo" aria-roledescription="carousel" aria-label="Highlights">
+  <div class="container">
+    <div class="carousel" data-carousel data-interval="5500">
+      <div class="car-track">
+        <% slides.forEach((sl, i) => { const ext = /^https?:/.test(sl.button_link || ''); %>
+        <div class="car-slide theme-<%= sl.theme || 'navy' %>" role="group" aria-roledescription="slide" aria-label="<%= i + 1 %> of <%= slides.length %>">
+          <div class="car-text">
+            <% if (sl.tag) { %><span class="car-tag"><%= sl.tag %></span><% } %>
+            <h2><%= sl.title %></h2>
+            <% if (sl.subtitle) { %><p><%= sl.subtitle %></p><% } %>
+            <div class="car-btns">
+              <% if (sl.button_text) { %><a href="<%= sl.button_link || '#' %>" class="btn btn-white" <%- ext ? 'target="_blank" rel="noopener"' : '' %>><%= sl.button_text %> →</a><% } %>
+              <% if (sl.button2_text) { %><a href="<%= sl.button2_link || '#' %>" class="btn btn-ghost"><%= sl.button2_text %></a><% } %>
+            </div>
+          </div>
+          <div class="car-art" aria-hidden="true">
+            <% if (sl.image) { %><img src="<%= sl.image %>" alt="" loading="<%= i ? 'lazy' : 'eager' %>"><% } else { %><span class="car-ico"><%= sl.icon || '✨' %></span><span class="car-ring r1"></span><span class="car-ring r2"></span><% } %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% if (slides.length > 1) { %>
+      <button class="car-nav prev" aria-label="Previous slide">‹</button>
+      <button class="car-nav next" aria-label="Next slide">›</button>
+      <div class="car-dots" role="tablist"><% slides.forEach((sl, i) => { %><button role="tab" aria-label="Go to slide <%= i + 1 %>" class="<%= i===0?'on':'' %>"></button><% }) %></div>
+      <div class="car-progress"><i></i></div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>

@@ -1,0 +1,62 @@
+<!-- Refer & Earn popup -->
+<div class="modal refer-modal" id="referModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+  <div class="form-card">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div class="rm-head">
+      <span class="rm-coin">₹</span>
+      <div><span class="eyebrow">Refer &amp; Earn</span><h3 id="rmTitle">Earn Commission With FranchiseDukan</h3></div>
+    </div>
+    <div class="rm-tabs" role="tablist">
+      <button type="button" role="tab" class="on" data-rm-tab="inv">👤 Refer Investor<small><%= s.commission_investor_pct %></small></button>
+      <button type="button" role="tab" data-rm-tab="prop">🏬 Refer Lease Property<small><%= s.commission_property_pct %></small></button>
+    </div>
+
+    <form action="/lead" method="post" data-ajax class="rm-pane on" data-rm-pane="inv">
+      <input type="hidden" name="type" value="investor_referral">
+      <p class="rm-note">Refer someone who wants to buy a franchise. When they buy through us, you earn <b><%= s.commission_investor_pct.toLowerCase() %></b>.</p>
+      <div class="rm-sec">Your details</div>
+      <div class="form-grid">
+        <div class="field"><label>Your name <i>*</i></label><input name="referrer_name" required maxlength="120" autocomplete="name"></div>
+        <div class="field"><label>Your mobile <i>*</i></label><input name="referrer_phone" type="tel" required pattern="[0-9+\s]{10,15}" autocomplete="tel"></div>
+      </div>
+      <div class="rm-sec">Client (investor) details</div>
+      <div class="form-grid">
+        <div class="field"><label>Client name <i>*</i></label><input name="name" required maxlength="120"></div>
+        <div class="field"><label>Client mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+        <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+        <div class="field"><label>City <i>*</i></label><input name="city" required maxlength="60"></div>
+        <div class="field"><label>Budget</label><select name="investment"><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+        <div class="field"><label>Interested brand</label><select name="brand_id"><option value="">Any / not sure</option><% (navBrands || []).forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+        <div class="field full"><label>Notes</label><textarea name="message" rows="2" placeholder="e.g. Wants a food franchise near bus stand"></textarea></div>
+      </div>
+      <%- include('track') %>
+      <button class="btn btn-gold btn-block" style="margin-top:14px">Submit Investor Referral</button>
+    </form>
+
+    <form action="/lead" method="post" data-ajax class="rm-pane" data-rm-pane="prop">
+      <input type="hidden" name="type" value="property_referral">
+      <p class="rm-note">Refer a shop or commercial space for lease. When it is leased to a franchise brand, you earn <b><%= s.commission_property_pct.toLowerCase() %></b>.</p>
+      <div class="rm-sec">Your details</div>
+      <div class="form-grid">
+        <div class="field"><label>Your name <i>*</i></label><input name="referrer_name" required maxlength="120" autocomplete="name"></div>
+        <div class="field"><label>Your mobile <i>*</i></label><input name="referrer_phone" type="tel" required pattern="[0-9+\s]{10,15}" autocomplete="tel"></div>
+      </div>
+      <div class="rm-sec">Property owner (client) details</div>
+      <div class="form-grid">
+        <div class="field"><label>Owner name <i>*</i></label><input name="name" required maxlength="120"></div>
+        <div class="field"><label>Owner mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+        <div class="field"><label>Property type</label><select name="property_type"><option>Shop</option><option>Showroom</option><option>Kiosk</option><option>Commercial Space</option><option>Food Court</option><option>Office</option><option>Warehouse</option></select></div>
+        <div class="field"><label>Area (sqft)</label><input name="area_sqft" type="number" min="0"></div>
+        <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% H.STATES.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+        <div class="field"><label>City <i>*</i></label><input name="city" required maxlength="60"></div>
+        <div class="field"><label>Locality / landmark</label><input name="locality"></div>
+        <div class="field"><label>Expected rent (₹/month)</label><input name="rent" type="number" min="0"></div>
+        <div class="field full"><label>Notes</label><textarea name="message" rows="2" placeholder="e.g. Ground floor, main road, 20 ft frontage"></textarea></div>
+      </div>
+      <%- include('track') %>
+      <button class="btn btn-gold btn-block" style="margin-top:14px">Submit Property Referral</button>
+    </form>
+    <p class="form-note" style="text-align:center">Commission is paid only on successfully closed deals. <a href="/earn-commission" style="text-decoration:underline">Partner terms</a></p>
+  </div>
+</div>
+<button class="refer-tab" data-refer="inv" aria-label="Refer and earn commission">₹ REFER &amp; EARN</button>

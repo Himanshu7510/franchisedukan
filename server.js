@@ -43,6 +43,7 @@ app.use((req, res, next) => {
   res.locals.admin = req.session.admin || null;
   res.locals.flash = req.session.flash || null; if (req.session.flash) req.session.flash = null;
   res.locals.navCategories = all('SELECT * FROM categories WHERE active=1 ORDER BY sort, name');
+  res.locals.navBrands = req.path.startsWith('/admin') ? [] : all("SELECT id, name FROM brands WHERE status='approved' ORDER BY name");
   res.locals.meta = {};
   next();
 });

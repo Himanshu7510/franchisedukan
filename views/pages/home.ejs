@@ -42,6 +42,8 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
   <% for (let k = 0; k < 2; k++) { %><span>Free Brand Listing</span><span>Franchise Business Loan</span><span>Resell Franchise</span><span>Property on Lease</span><span>Earn Commission</span><span>Verified Investors</span><span>Pay Only On Success</span><% } %>
 </div></div>
 
+<%- include('../partials/carousel') %>
+
 <!-- STATS -->
 <section class="stats">
   <div class="container">
@@ -172,7 +174,7 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
           </div>
           <%- include('../partials/track') %>
           <button class="btn btn-gold btn-block" style="margin-top:12px">Submit Referral & Earn</button>
-          <a href="/earn-commission" class="ref-more">Refer a property or become a partner →</a>
+          <a href="#refer-property" class="ref-more">Refer a lease property instead →</a>
         </form>
       </div>
     </div>

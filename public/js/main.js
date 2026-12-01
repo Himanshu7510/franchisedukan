@@ -100,15 +100,79 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-enquire]');
     if (t) { e.preventDefault(); openModal({ title: t.dataset.title, sub: t.dataset.sub, type: t.dataset.type, brand: t.dataset.brand, property: t.dataset.property, resale: t.dataset.resale }); }
-    if (e.target.matches('[data-close]') || e.target === modal) modal.classList.remove('open');
+    if (e.target.matches('[data-close]') || e.target.classList.contains('modal')) { const m = e.target.closest('.modal'); m && m.classList.remove('open'); document.body.classList.remove('modal-open'); }
     if (e.target.closest('[data-wa]')) track('whatsapp_click', {});
     if (e.target.closest('a[href^="tel:"]')) track('call_click', {});
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && modal) modal.classList.remove('open'); });
-  // Auto popup once per visitor after 25s (skip on thank you / forms pages)
-  if (modal && !/thank-you|list-your-brand|contact/.test(location.pathname)) {
-    try { if (!localStorage.getItem('fd_popup')) setTimeout(() => { if (!document.querySelector('.modal.open')) { openModal({ title: 'Looking for the right franchise?', sub: 'Tell us your budget & city — get a free shortlist of brands on WhatsApp.', type: 'expert' }); localStorage.setItem('fd_popup', '1'); } }, 25000); } catch (e) {}
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $$('.modal.open').forEach(m => m.classList.remove('open')); document.body.classList.remove('modal-open'); } });
+
+  // ---------- Refer & Earn popup ----------
+  const rModal = $('#referModal');
+  function openRefer(tab, auto) {
+    if (!rModal) return;
+    tab = tab === 'prop' ? 'prop' : 'inv';
+    $$('[data-rm-tab]', rModal).forEach(b => b.classList.toggle('on', b.dataset.rmTab === tab));
+    $$('[data-rm-pane]', rModal).forEach(p => p.classList.toggle('on', p.dataset.rmPane === tab));
+    $$('.modal.open').forEach(m => m.classList.remove('open'));
+    rModal.classList.add('open'); document.body.classList.add('modal-open'); fillTracking(rModal);
+    if (!auto && matchMedia('(hover:hover)').matches) setTimeout(() => { const f = $('.rm-pane.on input[name=referrer_name]', rModal); f && f.focus({ preventScroll: true }); }, 300);
+    try { localStorage.setItem('fd_refer_seen', '1'); } catch (e) {}
+    track('open_referral', { tab });
   }
+  window.openRefer = openRefer;
+  if (rModal) {
+    $$('[data-rm-tab]', rModal).forEach(b => b.addEventListener('click', () => openRefer(b.dataset.rmTab, true)));
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-refer], a[href="#refer"], a[href="#refer-property"], a[href$="#refer"], a[href$="#refer-property"]');
+      if (!t) return;
+      const href = t.getAttribute('href') || '';
+      if (href && !href.startsWith('#') && !href.startsWith(location.pathname + '#') && !t.dataset.refer) return;
+      e.preventDefault();
+      openRefer(t.dataset.refer || (/property/.test(href) ? 'prop' : 'inv'));
+    });
+    if (location.hash === '#refer' || location.hash === '#refer-property') setTimeout(() => openRefer(location.hash === '#refer-property' ? 'prop' : 'inv'), 600);
+    // Show once per visitor after 20 seconds (not on form/thank-you pages)
+    else if (!/thank-you|earn-commission|list-your-brand|contact|admin/.test(location.pathname)) {
+      try { if (!localStorage.getItem('fd_refer_seen')) setTimeout(() => { if (!document.querySelector('.modal.open') && !document.body.classList.contains('menu-open')) openRefer('inv', true); }, 20000); } catch (e) {}
+    }
+  }
+
+  // ---------- Banner carousel ----------
+  $$('[data-carousel]').forEach(car => {
+    const track = $('.car-track', car), slides = $$('.car-slide', car), dots = $$('.car-dots button', car), bar = $('.car-progress i', car);
+    if (slides.length < 2) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const interval = Number(car.dataset.interval) || 5500;
+    let i = 0, timer = null, paused = false, startX = 0, dx = 0, dragging = false;
+    const go = n => {
+      i = (n + slides.length) % slides.length;
+      track.style.transform = `translateX(${-i * 100}%)`;
+      dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+      slides.forEach((sl, k) => { sl.classList.toggle('active', k === i); sl.setAttribute('aria-hidden', k !== i); $$('a,button', sl).forEach(el => el.tabIndex = k === i ? 0 : -1); });
+      restart();
+    };
+    const restart = () => {
+      clearTimeout(timer);
+      if (bar) { bar.style.transition = 'none'; bar.style.width = '0'; }
+      if (reduce || paused) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (bar) { bar.style.transition = `width ${interval}ms linear`; bar.style.width = '100%'; } }));
+      timer = setTimeout(() => go(i + 1), interval);
+    };
+    $('.prev', car).addEventListener('click', () => go(i - 1));
+    $('.next', car).addEventListener('click', () => go(i + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    car.addEventListener('mouseenter', () => { paused = true; restart(); });
+    car.addEventListener('mouseleave', () => { paused = false; restart(); });
+    car.addEventListener('focusin', () => { paused = true; restart(); });
+    car.addEventListener('focusout', () => { paused = false; restart(); });
+    car.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(i - 1); if (e.key === 'ArrowRight') go(i + 1); });
+    car.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dx = 0; dragging = true; paused = true; clearTimeout(timer); track.style.transition = 'none'; }, { passive: true });
+    car.addEventListener('touchmove', e => { if (!dragging) return; dx = e.touches[0].clientX - startX; track.style.transform = `translateX(calc(${-i * 100}% + ${dx}px))`; }, { passive: true });
+    car.addEventListener('touchend', () => { dragging = false; paused = false; track.style.transition = ''; if (Math.abs(dx) > 50) go(dx < 0 ? i + 1 : i - 1); else go(i); });
+    document.addEventListener('visibilitychange', () => { paused = document.hidden; restart(); });
+    new IntersectionObserver(es => es.forEach(en => { paused = !en.isIntersecting; restart(); })).observe(car);
+    go(0);
+  });
 
   // ---------- Analytics events ----------
   function track(name, data) {

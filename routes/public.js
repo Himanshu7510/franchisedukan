@@ -68,9 +68,10 @@ router.get('/', (req, res) => {
   const posts = all("SELECT * FROM posts WHERE status='published' ORDER BY id DESC LIMIT 3");
   const reviewStats = get("SELECT ROUND(AVG(rating),1) avg, COUNT(*) n FROM reviews WHERE status='approved'");
   const lenders = all('SELECT * FROM lenders WHERE active=1 ORDER BY sort');
+  const slides = all('SELECT * FROM slides WHERE active=1 ORDER BY sort, id');
   const oppCount = t => get("SELECT COUNT(*) n FROM brands WHERE status='approved' AND opportunity_types LIKE ?", '%' + t + '%').n;
   const opp = { unit: get("SELECT COUNT(*) n FROM brands WHERE status='approved'").n, master: oppCount('Master Franchise'), distributor: oppCount('Distributorship'), resale: get("SELECT COUNT(*) n FROM resales WHERE status='approved'").n };
-  res.render('pages/home', { opp, featured, trending, topRated, catCounts, properties, resales, testimonials, faqs, posts, reviewStats, lenders, meta: meta(res.locals.s.seo_title, res.locals.s.seo_description) });
+  res.render('pages/home', { slides, opp, featured, trending, topRated, catCounts, properties, resales, testimonials, faqs, posts, reviewStats, lenders, meta: meta(res.locals.s.seo_title, res.locals.s.seo_description) });
 });
 
 // ---------- BRAND LISTING ----------
