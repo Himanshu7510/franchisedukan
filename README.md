@@ -97,3 +97,10 @@ Put the template name in Settings → WhatsApp & Email → "Approved template na
 ## Vercel (demo / preview only)
 The repo includes `api/index.js` and `vercel.json`, so it deploys to Vercel as-is. **On Vercel the database and uploads are stored in temporary storage**, so leads, admin edits and uploaded images reset whenever Vercel restarts the server. That makes Vercel fine for showing the design, but not for taking real leads. For production, use a VPS or Render with a persistent disk (see above), or move the data to a hosted database.
 Set a `SESSION_SECRET` environment variable in Vercel so admin logins stay valid.
+
+## Commission Partner Dashboard
+- Admin → **Commission Partners**: add a partner (mobile/email + password), enable access, set special rates. Use "Send login on WhatsApp" to share the link.
+- Admin → **Commission Categories**: Refer Investor and Refer Property on Lease — default % (or fixed ₹), what it's calculated on, and the text shown on the website.
+- Partners log in at **/partner/login** to see their referrals, commission % and amount, payout status, monthly earnings, submit new referrals, and add UPI/bank details.
+- Public referrals sent from a partner's mobile number are linked to that partner automatically.
+- On a lead: link partner → enter deal value → commission % → amount auto-calculates → set Approved → Paid (or use "Mark paid" on the Commissions page).

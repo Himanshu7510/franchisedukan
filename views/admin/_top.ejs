@@ -11,6 +11,8 @@
   <a href="/admin/leads?followup=due">⏰ Follow-ups due</a>
   <a href="/admin/divisions" class="<%= on('/divisions') %>">🗺️ Divisions (State/City)</a>
   <a href="/admin/commissions" class="<%= on('/commissions') %>">💰 Commissions</a>
+  <% if (!mgr) { %><a href="/admin/r/partners" class="<%= on('/r/partners') %>">🤝 Commission Partners</a>
+  <a href="/admin/r/commission_categories" class="<%= on('/r/commission_categories') %>">🏷️ Commission Categories</a><% } %>
   <% if (!mgr) { %>
   <h6>Marketplace</h6>
   <a href="/admin/r/brands" class="<%= on('/r/brands') %>">🏷️ Brands <% if (counts.pendingBrands) { %><span class="cnt"><%= counts.pendingBrands %></span><% } %></a>

@@ -20,6 +20,7 @@
     </div>
     <div class="tb-right">
       <a href="/earn-commission" data-refer="inv">💰 Refer &amp; Earn</a>
+      <a href="/partner/login" class="tb-partner">🔐 Partner Login</a>
       <%- include('social') %>
     </div>
   </div>
@@ -63,7 +64,14 @@
       </li>
       <li><a href="/resell-franchise" class="<%= path.startsWith('/resell')||path.startsWith('/resale')?'active':'' %>">Resell</a></li>
       <li><a href="/property-on-lease" class="<%= path.startsWith('/property')?'active':'' %>">Property Lease</a></li>
-      <li><a href="/earn-commission" class="<%= path==='/earn-commission'?'active':'' %>">Earn 💰</a></li>
+      <li><a href="/earn-commission" class="<%= path==='/earn-commission'||path.startsWith('/partner')?'active':'' %>">Earn 💰 ▾</a>
+        <ul class="dropdown">
+          <li><a href="/earn-commission">💰 <span><b>Earn Commission</b><br><small>How the partner programme works</small></span></a></li>
+          <li><a href="#refer" data-refer="inv">👤 <span><b>Refer an Investor</b><br><small><%= s.commission_investor_pct %></small></span></a></li>
+          <li><a href="#refer-property" data-refer="prop">🏬 <span><b>Refer Property on Lease</b><br><small><%= s.commission_property_pct %></small></span></a></li>
+          <li><a href="/partner/login">📊 <span><b>Partner Dashboard</b><br><small>Login to track commission</small></span></a></li>
+        </ul>
+      </li>
       <li><a href="#" onclick="return false">More ▾</a>
         <ul class="dropdown">
           <li><a href="/blog">📰 Blog & Insights</a></li>

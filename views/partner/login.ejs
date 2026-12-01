@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<section class="pp-login">
+  <div class="container pp-login-grid">
+    <div class="pp-login-copy hero-anim">
+      <span class="badge gold">💰 Commission Partner Programme</span>
+      <h1>Partner <span class="text-gold">Dashboard</span></h1>
+      <p>Track every referral, see your commission % and amount, and check payouts in one place.</p>
+      <div class="pp-cat-mini">
+        <% cats.forEach(c => { %>
+        <div><span><%= c.icon %></span><b><%= c.name %></b><small><%= c.rate_type === 'fixed' ? '₹' + Number(c.rate).toLocaleString('en-IN') + ' fixed' : c.rate + '% ' + (c.base_label || '') %></small></div>
+        <% }) %>
+      </div>
+    </div>
+    <div class="form-card pp-login-card">
+      <h2>Partner Login</h2>
+      <p class="muted" style="margin-bottom:18px">Use the mobile number or email and password given by FranchiseDukan.</p>
+      <% if (error) { %><div class="pp-alert err" role="alert"><%= error %></div><% } %>
+      <form method="post" action="/partner/login">
+        <div class="field"><label for="pl">Mobile number or email</label><input id="pl" name="login" required autocomplete="username" inputmode="email"></div>
+        <div class="field"><label for="pp">Password</label><input id="pp" type="password" name="password" required autocomplete="current-password"></div>
+        <button class="btn btn-gold btn-block">Login to Dashboard</button>
+      </form>
+      <details class="pp-request">
+        <summary>Don't have access? Request partner access</summary>
+        <form action="/lead" method="post" data-ajax>
+          <input type="hidden" name="type" value="partner">
+          <div class="form-grid">
+            <div class="field"><label>Your name <i>*</i></label><input name="name" required maxlength="120"></div>
+            <div class="field"><label>Mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}"></div>
+            <div class="field"><label>Email</label><input name="email" type="email"></div>
+            <div class="field"><label>City <i>*</i></label><input name="city" required maxlength="60"></div>
+            <div class="field full"><label>How will you refer?</label><select name="partner_interest"><option>Refer Investors</option><option>Refer Property on Lease</option><option>Both</option></select></div>
+          </div>
+          <%- include('../partials/track') %>
+          <button class="btn btn-navy btn-block" style="margin-top:12px">Request Access</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

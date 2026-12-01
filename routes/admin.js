@@ -145,20 +145,33 @@ router.get('/leads/:id', (req, res, next) => {
   const team = all('SELECT id, name, role, state FROM admins WHERE active=1');
   const dupes = lead.phone ? all('SELECT id, type, created_at, status FROM leads WHERE phone=? AND id<>? ORDER BY id DESC LIMIT 10', lead.phone, lead.id) : [];
   if (lead.status === 'new') { /* opened = still new until status changed */ }
-  res.render('admin/lead', { lead, notes, notifs, team, dupes, data: JSON.parse(lead.data || '{}'), title: 'Lead #' + lead.id });
+  const C = require('../lib/commission');
+  const partners = all('SELECT id, name, phone, investor_pct, property_pct FROM partners ORDER BY name');
+  const partner = lead.partner_id ? get('SELECT * FROM partners WHERE id=?', lead.partner_id) : null;
+  const rate = C.CATEGORY_TYPES.includes(lead.type) ? C.rateFor(partner, lead.type) : null;
+  const partnerRates = Object.fromEntries(partners.map(p => [p.id, C.rateFor(p, lead.type)]));
+  res.render('admin/lead', { lead, notes, notifs, team, dupes, partners, partner, rate, partnerRates, defaultRate: C.rateFor(null, lead.type), data: JSON.parse(lead.data || '{}'), title: 'Lead #' + lead.id });
 });
 router.post('/leads/:id', (req, res, next) => {
   const lead = loadLead(req); if (!lead) return next();
   const b = req.body; const upd = {};
   ['status', 'priority', 'commission_status'].forEach(k => { if (b[k] !== undefined) upd[k] = b[k]; });
   if (b.assigned_to !== undefined) upd.assigned_to = Number(b.assigned_to) || null;
-  if (b.commission_amount !== undefined) upd.commission_amount = Number(b.commission_amount) || 0;
+  if (b.partner_id !== undefined) upd.partner_id = Number(b.partner_id) || null;
+  if (b.deal_value !== undefined) upd.deal_value = b.deal_value === '' ? null : Number(b.deal_value) || 0;
+  if (b.commission_pct !== undefined) upd.commission_pct = b.commission_pct === '' ? null : Number(b.commission_pct);
+  if (b.commission_amount !== undefined) upd.commission_amount = b.commission_amount === '' && upd.deal_value && upd.commission_pct !== null ? Math.round(upd.deal_value * upd.commission_pct / 100) : Number(b.commission_amount) || 0;
+  if (b.payout_ref !== undefined) upd.payout_ref = String(b.payout_ref).trim().slice(0, 100) || null;
+  if (b.commission_status === 'paid' && lead.commission_status !== 'paid') upd.paid_at = b.paid_at || new Date().toISOString().slice(0, 10);
+  else if (b.paid_at !== undefined && b.commission_status === 'paid') upd.paid_at = b.paid_at || lead.paid_at;
+  else if (b.commission_status && b.commission_status !== 'paid') upd.paid_at = null;
   if (b.follow_up !== undefined) upd.follow_up = b.follow_up || null;
   ['name', 'phone', 'email', 'state', 'city'].forEach(k => { if (b[k] !== undefined) upd[k] = b[k]; });
   upd.updated_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   update('leads', lead.id, upd);
   const changes = [];
   if (upd.status && upd.status !== lead.status) changes.push(`Status: ${lead.status} → ${upd.status}`);
+  if (upd.commission_status && upd.commission_status !== lead.commission_status) changes.push(`Commission: ${lead.commission_status} → ${upd.commission_status}${upd.commission_amount ? ' (₹' + Number(upd.commission_amount).toLocaleString('en-IN') + ')' : ''}`);
   if (b.note && b.note.trim()) changes.push(b.note.trim());
   if (changes.length) insert('lead_notes', { lead_id: lead.id, admin_name: req.session.admin.name, note: changes.join(' · ') });
   flash(req, 'success', 'Lead updated');
@@ -193,12 +206,34 @@ router.get('/divisions', (req, res) => {
 
 // ---------------- commissions ----------------
 router.get('/commissions', (req, res) => {
+  const C = require('../lib/commission');
   const sc = scopeSql(req.session.admin, 'l.');
-  const st = req.query.status;
-  const rows = all(`SELECT l.*, b.name brand_name FROM leads l LEFT JOIN brands b ON b.id=l.brand_id WHERE (l.commission_status<>'na' OR l.type IN ('investor_referral','property_referral','partner')) ${st ? 'AND l.commission_status=?' : ''} ${sc.sql} ORDER BY l.id DESC`, ...(st ? [st] : []), ...sc.p);
-  const sum = s => rows.filter(r => r.commission_status === s).reduce((a, r) => a + (r.commission_amount || 0), 0);
+  const st = ['pending', 'approved', 'paid'].includes(req.query.status) ? req.query.status : '';
+  const type = C.CATEGORY_TYPES.includes(req.query.type) ? req.query.type : '';
+  const pid = Number(req.query.partner) || 0;
+  const w = ["l.type IN ('investor_referral','property_referral')"], p = [];
+  if (st) { w.push('l.commission_status=?'); p.push(st); }
+  if (type) { w.push('l.type=?'); p.push(type); }
+  if (pid) { w.push('l.partner_id=?'); p.push(pid); }
+  const rows = all(`SELECT l.*, b.name brand_name, pt.name partner_name, pt.phone partner_phone FROM leads l LEFT JOIN brands b ON b.id=l.brand_id LEFT JOIN partners pt ON pt.id=l.partner_id WHERE ${w.join(' AND ')} ${sc.sql} ORDER BY l.id DESC LIMIT 500`, ...p, ...sc.p);
+  const allRows = all(`SELECT l.commission_status, l.commission_amount FROM leads l WHERE l.type IN ('investor_referral','property_referral') ${pid ? 'AND l.partner_id=?' : ''} ${type ? 'AND l.type=?' : ''} ${sc.sql}`, ...(pid ? [pid] : []), ...(type ? [type] : []), ...sc.p);
+  const sum = s2 => allRows.filter(r => r.commission_status === s2).reduce((a, r) => a + (r.commission_amount || 0), 0);
+  const partners = all(`SELECT pt.id, pt.name, pt.phone, pt.city, pt.active, pt.investor_pct, pt.property_pct, pt.upi_id, pt.account_number,
+      COUNT(l.id) refs, SUM(l.status='converted') closed,
+      COALESCE(SUM(CASE WHEN l.commission_status='pending' THEN l.commission_amount END),0) pending,
+      COALESCE(SUM(CASE WHEN l.commission_status='approved' THEN l.commission_amount END),0) approved,
+      COALESCE(SUM(CASE WHEN l.commission_status='paid' THEN l.commission_amount END),0) paid
+    FROM partners pt LEFT JOIN leads l ON l.partner_id=pt.id GROUP BY pt.id ORDER BY approved DESC, refs DESC`);
   const fees = all("SELECT l.id, l.name, l.city, l.commission_amount, l.commission_status, b.name brand_name FROM leads l LEFT JOIN brands b ON b.id=l.brand_id WHERE l.type='brand_enquiry' AND l.status='converted' ORDER BY l.id DESC LIMIT 50");
-  res.render('admin/commissions', { rows, totals: { pending: sum('pending'), approved: sum('approved'), paid: sum('paid') }, fees, title: 'Commissions & Success Fees' });
+  res.render('admin/commissions', { rows, partners, cats: C.categories(false), C, st, type, pid, totals: { pending: sum('pending'), approved: sum('approved'), paid: sum('paid') }, fees, title: 'Commissions & Partners' });
+});
+router.post('/commissions/:id/pay', (req, res, next) => {
+  const lead = loadLead(req); if (!lead) return next();
+  const ref = String(req.body.payout_ref || '').trim().slice(0, 100) || null;
+  update('leads', lead.id, { commission_status: 'paid', paid_at: new Date().toISOString().slice(0, 10), payout_ref: ref, updated_at: new Date().toISOString().replace('T', ' ').slice(0, 19) });
+  insert('lead_notes', { lead_id: lead.id, admin_name: req.session.admin.name, note: 'Commission marked paid' + (lead.commission_amount ? ' (₹' + Number(lead.commission_amount).toLocaleString('en-IN') + ')' : '') + (ref ? ' · Ref ' + ref : '') });
+  flash(req, 'success', 'Commission for lead #' + lead.id + ' marked as paid');
+  res.redirect(req.get('referer') || '/admin/commissions');
 });
 
 // ---------------- notifications log ----------------
@@ -211,7 +246,7 @@ router.get('/notifications', requireAdmin, (req, res) => {
 const SETTINGS = {
   general: { title: 'General & Contact', fields: [['site_name', 'Site name'], ['site_tagline', 'Tagline'], ['logo', 'Logo (header)', 'image'], ['logo_light', 'Logo (footer, light version)', 'image'], ['favicon', 'Favicon', 'image'], ['phone', 'Phone'], ['whatsapp_number', 'WhatsApp number (with country code, no +)', 'text', 'e.g. 917697339962 — used for WhatsApp buttons'], ['email', 'Public email'], ['address', 'Address', 'textarea'], ['business_hours', 'Business hours'], ['primary_color', 'Primary colour', 'color'], ['accent_color', 'Accent colour', 'color']] },
   social: { title: 'Social Media', fields: [['social_instagram', 'Instagram URL'], ['social_facebook', 'Facebook URL'], ['social_youtube', 'YouTube URL'], ['social_linkedin', 'LinkedIn URL'], ['social_x', 'X / Twitter URL'], ['social_telegram', 'Telegram URL']] },
-  home: { title: 'Home Page Content', fields: [['hero_badge', 'Hero badge'], ['hero_title', 'Hero title', 'text', 'Wrap words in <span>…</span> to highlight in gold'], ['hero_subtitle', 'Hero subtitle', 'textarea'], ['hero_cta_primary', 'Primary button'], ['hero_cta_secondary', 'Secondary button'], ['stat_brands', 'Stat: brands'], ['stat_cities', 'Stat: cities'], ['stat_enquiries', 'Stat: enquiries'], ['stat_success', 'Stat: success rate %'], ['pricing_brand_title', 'Pricing – brand title'], ['pricing_brand_fee', 'Pricing – brand fee line'], ['pricing_brand_text', 'Pricing – brand text', 'textarea'], ['pricing_investor_title', 'Pricing – investor title'], ['pricing_investor_fee', 'Pricing – investor fee line'], ['pricing_investor_text', 'Pricing – investor text', 'textarea'], ['loan_title', 'Loan section title'], ['loan_text', 'Loan section text', 'textarea'], ['consulting_title', 'Brand consulting title'], ['consulting_text', 'Brand consulting intro', 'textarea'], ['commission_title', 'Commission title'], ['commission_text', 'Commission text', 'textarea'], ['commission_investor_pct', 'Commission – investor referral'], ['commission_property_pct', 'Commission – property referral'], ['cta_title', 'Bottom CTA title'], ['cta_text', 'Bottom CTA text', 'textarea'], ['about_content', 'About page content', 'richtext']] },
+  home: { title: 'Home Page Content', fields: [['hero_badge', 'Hero badge'], ['hero_title', 'Hero title', 'text', 'Wrap words in <span>…</span> to highlight in gold'], ['hero_subtitle', 'Hero subtitle', 'textarea'], ['hero_cta_primary', 'Primary button'], ['hero_cta_secondary', 'Secondary button'], ['stat_brands', 'Stat: brands'], ['stat_cities', 'Stat: cities'], ['stat_enquiries', 'Stat: enquiries'], ['stat_success', 'Stat: success rate %'], ['pricing_brand_title', 'Pricing – brand title'], ['pricing_brand_fee', 'Pricing – brand fee line'], ['pricing_brand_text', 'Pricing – brand text', 'textarea'], ['pricing_investor_title', 'Pricing – investor title'], ['pricing_investor_fee', 'Pricing – investor fee line'], ['pricing_investor_text', 'Pricing – investor text', 'textarea'], ['loan_title', 'Loan section title'], ['loan_text', 'Loan section text', 'textarea'], ['consulting_title', 'Brand consulting title'], ['consulting_text', 'Brand consulting intro', 'textarea'], ['commission_title', 'Commission title'], ['commission_text', 'Commission text', 'textarea'], ['cta_title', 'Bottom CTA title'], ['cta_text', 'Bottom CTA text', 'textarea'], ['about_content', 'About page content', 'richtext']] },
   seo: { title: 'SEO', fields: [['seo_title', 'Default meta title'], ['seo_description', 'Default meta description', 'textarea'], ['seo_keywords', 'Meta keywords'], ['og_image', 'Social share image (1200×630)', 'image'], ['site_url', 'Site URL', 'text', 'e.g. https://www.franchisedukan.com — used for canonical, sitemap & links in notifications'], ['robots_txt', 'robots.txt', 'textarea']] },
   tracking: { title: 'Tracking & Analytics', fields: [['ga4_id', 'Google Analytics 4 Measurement ID', 'text', 'e.g. G-XXXXXXXXXX'], ['gtm_id', 'Google Tag Manager ID', 'text', 'e.g. GTM-XXXXXXX'], ['meta_pixel_id', 'Meta (Facebook) Pixel ID', 'text', 'e.g. 123456789012345 — fires PageView, Lead (on form submit), Contact (WhatsApp/call click)'], ['google_site_verification', 'Google Search Console verification code', 'text', 'Only the content="…" value of the HTML tag method'], ['bing_site_verification', 'Bing Webmaster verification code'], ['custom_head_code', 'Custom code in <head>', 'code'], ['custom_body_code', 'Custom code after <body>', 'code']] },
   notifications: { title: 'Lead Notifications', fields: [
@@ -270,14 +305,22 @@ router.get('/r/:res', resource, (req, res) => {
   const r = req.r, table = req.params.res; const w = ['1=1'], p = [];
   if (req.query.q && r.search) { w.push('(' + r.search.map(f => f + ' LIKE ?').join(' OR ') + ')'); r.search.forEach(() => p.push('%' + req.query.q + '%')); }
   (r.filters || []).forEach(f => { if (req.query[f]) { w.push(f + '=?'); p.push(req.query[f]); } });
-  const cols = table === 'admins' ? 'id,name,email,role,state,city,active' : '*';
+  const cols = table === 'admins' ? 'id,name,email,role,state,city,active' : table === 'partners' ? 'id,name,phone,email,city,investor_pct,property_pct,active' : '*';
   const rows = all(`SELECT ${cols} FROM ${table} WHERE ${w.join(' AND ')} ORDER BY ${r.order} LIMIT 500`, ...p);
   res.render('admin/list', { rows, lk: lookups(), title: r.title });
 });
-router.get('/r/:res/new', resource, (req, res) => res.render('admin/form', { item: { active: 1, status: 'approved', loan_available: 1 }, title: 'Add ' + req.r.singular }));
+router.get('/r/:res/new', resource, (req, res) => {
+  const item = { active: 1, status: 'approved', loan_available: 1 };
+  req.r.fields.forEach(f => { if (typeof req.query[f.name] === 'string' && f.type !== 'password') item[f.name] = req.query[f.name].slice(0, 200); });
+  res.render('admin/form', { item, title: 'Add ' + req.r.singular });
+});
 router.get('/r/:res/:id', resource, (req, res, next) => {
   const item = get(`SELECT * FROM ${req.params.res} WHERE id=?`, Number(req.params.id)); if (!item) return next();
   delete item.password;
+  if (req.params.res === 'partners') {
+    const C = require('../lib/commission');
+    return res.render('admin/form', { item, partnerExtra: { stats: C.partnerStats(item.id), loginUrl: (req.get('x-forwarded-proto') || req.protocol) + '://' + req.get('host') + '/partner/login', last: get('SELECT last_login FROM partners WHERE id=?', item.id).last_login }, title: 'Edit ' + req.r.singular });
+  }
   const extra = req.params.res === 'brands' ? { leads: get('SELECT COUNT(*) n FROM leads WHERE brand_id=?', item.id).n, reviews: get('SELECT COUNT(*) n, ROUND(AVG(rating),1) avg FROM reviews WHERE brand_id=?', item.id) } : null;
   res.render('admin/form', { item, extra, title: 'Edit ' + req.r.singular });
 });
@@ -294,14 +337,15 @@ router.post('/r/:res/:id', upload.any(), resource, (req, res) => {
     else if (v === undefined) continue;
     data[f.name] = v;
   }
-  if (table === 'admins' && data.email) data.email = String(data.email).trim().toLowerCase();
+  if (['admins', 'partners'].includes(table) && data.email) data.email = String(data.email).trim().toLowerCase();
+  if (table === 'partners') { if (data.email === '') data.email = null; if (data.phone) data.phone = String(data.phone).replace(/[^0-9+]/g, ''); }
   if (r.slugFrom && cols.includes('slug')) {
     let slug = H.slugify(data.slug || data[r.slugFrom]);
     const clash = get(`SELECT id FROM ${table} WHERE slug=? AND id<>?`, slug, id || 0); if (clash) slug += '-' + Date.now().toString(36);
     data.slug = slug;
   }
   try {
-    if (id) update(table, id, data); else { if (table === 'admins' && !data.password) data.password = bcrypt.hashSync(Math.random().toString(36), 10); insert(table, data); }
+    if (id) update(table, id, data); else { if (['admins', 'partners'].includes(table) && !data.password) data.password = bcrypt.hashSync(Math.random().toString(36), 10); insert(table, data); }
     flash(req, 'success', r.singular + ' saved');
   } catch (e) { flash(req, 'error', 'Could not save: ' + e.message); return res.redirect(req.get('referer') || '/admin/r/' + table); }
   res.redirect('/admin/r/' + table);

@@ -1,18 +1,78 @@
 <%- include('_top') %>
-<div class="grid g3">
-  <div class="card kpi"><small>Pending</small><b><%= H.money(totals.pending) %></b></div>
-  <div class="card kpi"><small>Approved (to pay)</small><b><%= H.money(totals.approved) %></b></div>
-  <div class="card kpi"><small>Paid</small><b><%= H.money(totals.paid) %></b></div>
+<%
+  const q = o => { const x = new URLSearchParams(Object.fromEntries(Object.entries({ status: st, type, partner: pid || '', ...o }).filter(([, v]) => v))).toString(); return '/admin/commissions' + (x ? '?' + x : ''); };
+  const catName = t => (cats.find(c => c.slug === t) || {}).name || H.LEAD_TYPES[t];
+  const catIcon = t => (cats.find(c => c.slug === t) || {}).icon || '';
+  const selPartner = pid ? partners.find(p => p.id === pid) : null;
+%>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+  <a class="btn btn-p" href="/admin/r/partners/new">➕ Add commission partner</a>
+  <a class="btn" href="/admin/r/partners">🤝 Manage partners</a>
+  <a class="btn" href="/admin/r/commission_categories">🏷️ Commission categories &amp; rates</a>
+  <a class="btn" href="/partner/login" target="_blank">↗ Partner login page</a>
 </div>
-<div class="tabs" style="margin-top:18px"><a href="/admin/commissions" class="<%= !query.status?'on':'' %>">All</a><% ['pending','approved','paid'].forEach(s2 => { %><a href="?status=<%= s2 %>" class="<%= query.status===s2?'on':'' %>"><%= s2 %></a><% }) %></div>
-<div class="card" style="padding:0;overflow:hidden"><h3 style="padding:18px 20px 0">Partner commissions (investor & property referrals)</h3>
-<div class="tbl" style="border:0"><table><tr><th>#</th><th>Partner</th><th>Referred lead</th><th>Type</th><th>Location</th><th>Deal status</th><th>Commission</th><th>Payout</th></tr>
-<% rows.forEach(r => { %><tr onclick="location='/admin/leads/<%= r.id %>'" style="cursor:pointer"><td><%= r.id %></td><td><b><%= r.referrer_name || r.name %></b><br><small><%= r.referrer_phone || r.phone %></small></td><td><%= r.referrer_name ? r.name : (r.data && JSON.parse(r.data).owner_name) || '—' %><br><small><%= r.brand_name || '' %></small></td><td><span class="type"><%= H.LEAD_TYPES[r.type] %></span></td><td><%= [r.city, r.state].filter(Boolean).join(', ') %></td><td><span class="pill st-<%= r.status %>"><%= r.status %></span></td><td><b><%= H.inr(r.commission_amount) %></b></td><td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span></td></tr><% }) %>
-<% if (!rows.length) { %><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">No referrals yet</td></tr><% } %>
-</table></div></div>
+
+<div class="grid g3">
+  <% cats.forEach(c => { %>
+  <a class="card" href="/admin/r/commission_categories/<%= c.id %>" style="display:flex;gap:14px;align-items:center">
+    <span style="font-size:2rem"><%= c.icon %></span>
+    <div><small style="color:var(--muted);font-weight:700;text-transform:uppercase;font-size:.72rem">Category<%= c.active ? '' : ' · inactive' %></small><br><b style="font-size:1.05rem"><%= c.name %></b><br><span style="color:#166534;font-weight:800"><%= C.fmtRate(c.rate_type, c.rate, c.base_label) %></span> <small style="color:var(--muted)">default</small></div>
+  </a>
+  <% }) %>
+  <div class="card kpi"><small>Partners</small><b><%= partners.length %></b><span><%= partners.filter(p => p.active).length %> with dashboard access</span></div>
+</div>
+
+<div class="grid g3" style="margin-top:18px">
+  <div class="card kpi"><small>Pending (deal in progress)</small><b><%= H.money(totals.pending) %></b></div>
+  <div class="card kpi"><small>Approved – to pay</small><b style="color:#1E40AF"><%= H.money(totals.approved) %></b></div>
+  <div class="card kpi"><small>Paid</small><b style="color:#166534"><%= H.money(totals.paid) %></b></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <form method="get" action="/admin/commissions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0;min-width:200px"><label>Partner</label><select name="partner"><option value="">All partners &amp; public referrals</option><% partners.forEach(p => { %><option value="<%= p.id %>" <%= pid===p.id?'selected':'' %>><%= p.name %> (<%= p.phone %>)</option><% }) %></select></div>
+    <div class="field" style="margin:0"><label>Category</label><select name="type"><option value="">All categories</option><% C.CATEGORY_TYPES.forEach(t => { %><option value="<%= t %>" <%= type===t?'selected':'' %>><%= catName(t) %></option><% }) %></select></div>
+    <div class="field" style="margin:0"><label>Payout</label><select name="status"><option value="">Any</option><% ['pending','approved','paid'].forEach(s2 => { %><option <%= st===s2?'selected':'' %>><%= s2 %></option><% }) %></select></div>
+    <button class="btn btn-p">Filter</button><% if (st || type || pid) { %><a class="btn" href="/admin/commissions">Reset</a><% } %>
+  </form>
+  <% if (selPartner) { %><p style="margin-top:12px">Showing <b><%= selPartner.name %></b> · payout: <%= selPartner.upi_id ? 'UPI ' + selPartner.upi_id : '' %><%= selPartner.account_number ? ' · A/c ' + selPartner.account_number : '' %><%= !selPartner.upi_id && !selPartner.account_number ? 'no payout details yet' : '' %> · <a href="/admin/r/partners/<%= selPartner.id %>" style="text-decoration:underline">edit partner</a></p><% } %>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;margin-top:18px"><h3 style="padding:18px 20px 0">Referral commissions</h3>
+<div class="tbl" style="border:0"><table><tr><th>#</th><th>Partner / referrer</th><th>Client</th><th>Category</th><th>Location</th><th>Deal</th><th>Deal value</th><th>%</th><th>Commission</th><th>Payout</th><th></th></tr>
+<% rows.forEach(r => { %><tr>
+  <td><a href="/admin/leads/<%= r.id %>" style="text-decoration:underline"><%= r.id %></a></td>
+  <td><% if (r.partner_id) { %><a href="<%= q({ partner: r.partner_id }) %>"><b><%= r.partner_name %></b></a> <span class="pill st-approved" style="font-size:.6rem">partner</span><br><small><%= r.partner_phone %></small><% } else { %><b><%= r.referrer_name || '—' %></b><br><small><%= r.referrer_phone || '' %></small><% } %></td>
+  <td><%= r.name %><br><small><%= r.brand_name || '' %></small></td>
+  <td><span class="type"><%= catIcon(r.type) %> <%= catName(r.type) %></span></td>
+  <td style="min-width:110px"><%= [r.city, r.state].filter(Boolean).join(', ') %></td>
+  <td><span class="pill st-<%= r.status %>"><%= r.status %></span></td>
+  <td style="white-space:nowrap"><%= r.deal_value ? H.inr(r.deal_value) : '—' %></td>
+  <td style="white-space:nowrap"><%= r.commission_pct !== null && r.commission_pct !== undefined ? r.commission_pct + '%' : '—' %></td>
+  <td style="white-space:nowrap"><b><%= H.inr(r.commission_amount) %></b></td>
+  <td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span><% if (r.commission_status === 'paid' && r.paid_at) { %><br><small><%= String(r.paid_at).slice(0,10) %><%= r.payout_ref ? ' · ' + r.payout_ref : '' %></small><% } %></td>
+  <td style="white-space:nowrap"><% if (r.commission_status === 'approved') { %><form method="post" action="/admin/commissions/<%= r.id %>/pay" style="display:flex;gap:4px"><input name="payout_ref" placeholder="UTR / ref" style="width:96px;padding:6px;border:1px solid #d1d5db;border-radius:8px"><button class="btn btn-p" style="padding:6px 10px">Mark paid</button></form><% } else { %><a class="btn" style="padding:6px 10px" href="/admin/leads/<%= r.id %>">Edit</a><% } %></td>
+</tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="11" style="text-align:center;padding:30px;color:var(--muted)">No referrals match these filters</td></tr><% } %>
+</table></div>
+<p style="padding:12px 20px;color:var(--muted);font-size:.85rem">Open a lead to link it to a partner, enter the deal value and commission % (the amount is calculated automatically), then set the payout to <b>Approved</b> and finally <b>Paid</b>. Partners see every change in their dashboard.</p>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;margin-top:18px"><h3 style="padding:18px 20px 0">Partner summary</h3>
+<div class="tbl" style="border:0"><table><tr><th>Partner</th><th>City</th><th>Rates (investor / property)</th><th>Referrals</th><th>Closed</th><th>Pending</th><th>To pay</th><th>Paid</th><th>Access</th></tr>
+<% partners.forEach(p => { const ri = C.rateFor(p, 'investor_referral'), rp = C.rateFor(p, 'property_referral'); %><tr>
+  <td><a href="/admin/r/partners/<%= p.id %>"><b><%= p.name %></b></a><br><small><%= p.phone %></small></td><td><%= p.city || '—' %></td>
+  <td><%= ri ? (ri.rate_type === 'fixed' ? '₹' + ri.rate : ri.rate + '%') : '—' %><%= ri && ri.custom ? '*' : '' %> / <%= rp ? (rp.rate_type === 'fixed' ? '₹' + rp.rate : rp.rate + '%') : '—' %><%= rp && rp.custom ? '*' : '' %></td>
+  <td><a href="<%= q({ partner: p.id }) %>" style="text-decoration:underline"><%= p.refs %></a></td><td><%= p.closed || 0 %></td>
+  <td><%= H.inr(p.pending) %></td><td><b style="color:#1E40AF"><%= H.inr(p.approved) %></b></td><td><b style="color:#166534"><%= H.inr(p.paid) %></b></td>
+  <td><span class="pill <%= p.active ? 'st-approved' : 'st-lost' %>"><%= p.active ? 'enabled' : 'disabled' %></span></td>
+</tr><% }) %>
+<% if (!partners.length) { %><tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted)">No partners yet. <a href="/admin/r/partners/new" style="text-decoration:underline">Add your first commission partner</a> and share their login.</td></tr><% } %>
+</table></div><p style="padding:10px 20px;color:var(--muted);font-size:.8rem">* special rate set on the partner.</p></div>
+
 <div class="card" style="padding:0;overflow:hidden;margin-top:18px"><h3 style="padding:18px 20px 0">Brand success fees (converted franchise deals)</h3>
 <div class="tbl" style="border:0"><table><tr><th>#</th><th>Investor</th><th>Brand</th><th>City</th><th>Success fee</th><th>Status</th></tr>
-<% fees.forEach(r => { %><tr onclick="location='/admin/leads/<%= r.id %>'" style="cursor:pointer"><td><%= r.id %></td><td><%= r.name %></td><td><%= r.brand_name || '—' %></td><td><%= r.city %></td><td><b><%= H.inr(r.commission_amount) %></b></td><td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span></td></tr><% }) %>
+<% fees.forEach(r => { %><tr onclick="location='/admin/leads/<%= r.id %>'" style="cursor:pointer"><td><%= r.id %></td><td><%= r.name %></td><td><%= r.brand_name || '—' %></td><td><%= r.city %></td><td style="white-space:nowrap"><b><%= H.inr(r.commission_amount) %></b></td><td><span class="pill st-<%= r.commission_status %>"><%= r.commission_status %></span></td></tr><% }) %>
 <% if (!fees.length) { %><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Mark a franchise enquiry as <b>converted</b> and enter the success fee to track it here.</td></tr><% } %>
 </table></div></div>
 <%- include('_bottom') %>

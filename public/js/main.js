@@ -69,6 +69,9 @@
     }));
   });
 
+  // partner dashboard: category card buttons pick the matching referral tab
+  $$('[data-pick-tab]').forEach(a => a.addEventListener('click', () => { const b = $('[data-tab="' + a.dataset.pickTab + '"]'); b && b.click(); }));
+
   // ---------- Lead source tracking (first touch stored, last touch for referrer) ----------
   const params = new URLSearchParams(location.search);
   let ft = {};
@@ -132,7 +135,7 @@
     });
     if (location.hash === '#refer' || location.hash === '#refer-property') setTimeout(() => openRefer(location.hash === '#refer-property' ? 'prop' : 'inv'), 600);
     // Show once per visitor after 20 seconds (not on form/thank-you pages)
-    else if (!/thank-you|earn-commission|list-your-brand|contact|admin/.test(location.pathname)) {
+    else if (!/thank-you|earn-commission|list-your-brand|contact|admin|partner/.test(location.pathname)) {
       try { if (!localStorage.getItem('fd_refer_seen')) setTimeout(() => { if (!document.querySelector('.modal.open') && !document.body.classList.contains('menu-open')) openRefer('inv', true); }, 20000); } catch (e) {}
     }
   }

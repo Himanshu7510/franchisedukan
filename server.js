@@ -37,6 +37,11 @@ app.use('/uploads', express.static(require('./lib/upload').UPLOAD_DIR, { maxAge:
 // Globals for every view
 app.use((req, res, next) => {
   res.locals.s = H.settings();
+  // commission text on the website comes from Admin → Commission Categories
+  all("SELECT slug, public_text FROM commission_categories WHERE public_text IS NOT NULL AND public_text<>''").forEach(c => {
+    if (c.slug === 'investor_referral') res.locals.s.commission_investor_pct = c.public_text;
+    if (c.slug === 'property_referral') res.locals.s.commission_property_pct = c.public_text;
+  });
   res.locals.H = H;
   res.locals.path = req.path;
   res.locals.query = req.query;
@@ -53,13 +58,14 @@ app.get(['/en', '/en/*splat'], (req, res) => res.redirect(301, req.path.replace(
 
 // Let Vercel's CDN cache public pages briefly (never admin pages, never pages with a personal message)
 app.use((req, res, next) => {
-  if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/admin') && !req.path.startsWith('/thank-you') && !res.locals.flash && !req.session.admin) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/admin') && !req.path.startsWith('/partner') && !req.path.startsWith('/thank-you') && !res.locals.flash && !req.session.admin) {
     res.set('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600');
   } else res.set('Cache-Control', 'private, no-store');
   next();
 });
 
 app.use('/admin', require('./routes/admin'));
+app.use('/partner', require('./routes/partner'));
 app.use('/', require('./routes/public'));
 
 app.use((req, res) => res.status(404).render('pages/404', { meta: { title: 'Page not found' } }));

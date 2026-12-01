@@ -40,6 +40,14 @@ async function createLead(req, type, extra = {}) {
     ...extra.fields,
   };
   if (!lead.utm_source && !lead.referrer) lead.utm_source = 'direct';
+  if (['investor_referral', 'property_referral'].includes(type)) {
+    const C = require('../lib/commission');
+    const partner = C.partnerByPhone(lead.referrer_phone);
+    const r = C.rateFor(partner, type);
+    if (partner) lead.partner_id = partner.id;
+    if (r && r.rate_type === 'percent') lead.commission_pct = r.rate; else if (r && r.rate_type === 'fixed') lead.commission_amount = r.rate;
+    if (type === 'property_referral' && Number(b.rent) > 0 && r && r.rate_type === 'percent') { lead.deal_value = Number(b.rent); lead.commission_amount = C.calcAmount('percent', r.rate, lead.deal_value); }
+  }
   lead.id = insert('leads', lead);
   notifyLead(lead).catch(e => console.error('notify', e.message)); // async, don't block user
   return lead;

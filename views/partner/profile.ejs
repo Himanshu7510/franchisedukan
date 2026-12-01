@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<%- include('_nav', { active: 'profile' }) %>
+<section class="section pp-body">
+  <div class="container pp-prof">
+    <% if (msg === '1') { %><div class="pp-alert ok" role="status">✅ Profile & payout details saved.</div><% } %>
+    <% if (msg === 'pw') { %><div class="pp-alert ok" role="status">✅ Password changed.</div><% } %>
+    <% if (err) { %><div class="pp-alert err" role="alert"><%= err === 'current' ? 'Current password is incorrect.' : 'New password must be at least 8 characters.' %></div><% } %>
+    <form class="pp-card" method="post" action="/partner/profile">
+      <div class="pp-card-h"><h3>👤 My Details</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Name</label><input name="name" value="<%= partner.name || '' %>" required maxlength="120"></div>
+        <div class="field"><label>Mobile (login)</label><input value="<%= partner.phone || '' %>" disabled></div>
+        <div class="field"><label>Email (login)</label><input value="<%= partner.email || '' %>" disabled></div>
+        <div class="field"><label>City</label><input name="city" value="<%= partner.city || '' %>" maxlength="60"></div>
+        <div class="field"><label>State</label><select name="state"><option value="">Select</option><% H.STATES.forEach(st => { %><option <%= partner.state === st ? 'selected' : '' %>><%= st %></option><% }) %></select></div>
+      </div>
+      <div class="pp-card-h" style="margin-top:22px"><h3>🏦 Payout Details</h3></div>
+      <p class="muted" style="margin:-6px 0 14px;font-size:.9rem">Commission is paid to these details. Add UPI or bank account (or both).</p>
+      <div class="form-grid">
+        <div class="field full"><label>UPI ID</label><input name="upi_id" value="<%= partner.upi_id || '' %>" placeholder="name@upi" maxlength="80"></div>
+        <div class="field"><label>Account holder name</label><input name="account_name" value="<%= partner.account_name || '' %>" maxlength="120"></div>
+        <div class="field"><label>Bank name</label><input name="bank_name" value="<%= partner.bank_name || '' %>" maxlength="120"></div>
+        <div class="field"><label>Account number</label><input name="account_number" value="<%= partner.account_number || '' %>" inputmode="numeric" maxlength="30" autocomplete="off"></div>
+        <div class="field"><label>IFSC</label><input name="ifsc" value="<%= partner.ifsc || '' %>" maxlength="15" style="text-transform:uppercase"></div>
+        <div class="field"><label>PAN (for TDS)</label><input name="pan" value="<%= partner.pan || '' %>" maxlength="10" style="text-transform:uppercase"></div>
+      </div>
+      <button class="btn btn-gold btn-block" style="margin-top:14px">Save Details</button>
+    </form>
+    <form class="pp-card" id="password" method="post" action="/partner/password">
+      <div class="pp-card-h"><h3>🔑 Change Password</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"></div>
+        <div class="field"><label>New password (min 8)</label><input type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+      </div>
+      <button class="btn btn-navy btn-block" style="margin-top:14px">Update Password</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>

@@ -6,6 +6,8 @@
   <a href="tel:<%= lead.phone %>" class="btn btn-p">📞 Call <%= lead.phone %></a>
   <a href="https://wa.me/<%= wa %>?text=<%= waText %>" target="_blank" class="btn btn-wa">💬 WhatsApp</a>
   <% if (lead.email) { %><a href="mailto:<%= lead.email %>" class="btn">✉ Email</a><% } %>
+  <% if (lead.type === 'partner') { %><a class="btn btn-p" href="/admin/r/partners/new?name=<%= encodeURIComponent(lead.name || '') %>&phone=<%= encodeURIComponent(lead.phone || '') %>&email=<%= encodeURIComponent(lead.email || '') %>&city=<%= encodeURIComponent(lead.city || '') %>&state=<%= encodeURIComponent(lead.state || '') %>">🤝 Create partner account</a><% } %>
+  <% if (partner) { %><a class="btn" href="/admin/r/partners/<%= partner.id %>">🤝 Partner: <%= partner.name %></a><% } %>
   <form method="post" action="/admin/leads/<%= lead.id %>/resend" style="display:inline"><button class="btn">🔔 Re-send alerts</button></form>
   <% if (admin.role !== 'manager') { %><form method="post" action="/admin/leads/<%= lead.id %>/delete" data-confirm="Delete this lead?" style="display:inline;margin-left:auto"><button class="btn btn-d">Delete</button></form><% } %>
 </div>
@@ -50,8 +52,30 @@
       <div class="field"><label>Priority</label><select name="priority"><% ['high','normal','low'].forEach(p => { %><option <%= lead.priority===p?'selected':'' %>><%= p %></option><% }) %></select></div>
       <div class="field"><label>Assign to</label><select name="assigned_to"><option value="">Unassigned</option><% team.forEach(t => { %><option value="<%= t.id %>" <%= lead.assigned_to===t.id?'selected':'' %>><%= t.name %> (<%= t.role %><%= t.state ? ': ' + t.state : '' %>)</option><% }) %></select></div>
       <div class="field"><label>Next follow-up</label><input type="date" name="follow_up" value="<%= lead.follow_up || '' %>"></div>
-      <div class="field"><label>Commission / success fee (₹)</label><input type="number" name="commission_amount" value="<%= lead.commission_amount || 0 %>"></div>
-      <div class="field"><label>Commission status</label><select name="commission_status"><% [['na','Not applicable'],['pending','Pending'],['approved','Approved'],['paid','Paid']].forEach(([v,l]) => { %><option value="<%= v %>" <%= lead.commission_status===v?'selected':'' %>><%= l %></option><% }) %></select></div>
+      <% const isRef = ['investor_referral','property_referral'].includes(lead.type); %>
+      <div class="comm-box" id="commBox" data-rates='<%- JSON.stringify(Object.fromEntries(Object.entries(partnerRates).map(([k, v]) => [k, v ? { t: v.rate_type, r: v.rate } : null]))) %>' data-default='<%- JSON.stringify(defaultRate ? { t: defaultRate.rate_type, r: defaultRate.rate } : null) %>'>
+        <h4 style="margin:6px 0 10px">💰 Commission</h4>
+        <% if (isRef) { %>
+        <div class="field"><label>Commission partner</label><select name="partner_id" id="cPartner"><option value="">— Not linked (public referral) —</option><% partners.forEach(p => { %><option value="<%= p.id %>" <%= lead.partner_id===p.id?'selected':'' %>><%= p.name %> · <%= p.phone %></option><% }) %></select>
+          <% if (!lead.partner_id && lead.referrer_phone) { %><small style="color:var(--muted)">Referrer: <%= lead.referrer_name %> (<%= lead.referrer_phone %>). <a href="/admin/r/partners/new?name=<%= encodeURIComponent(lead.referrer_name || '') %>&phone=<%= encodeURIComponent(lead.referrer_phone || '') %>" style="text-decoration:underline">Make them a partner</a></small><% } %></div>
+        <div class="field"><label><%= lead.type === 'property_referral' ? 'Deal value – monthly rent (₹)' : 'Deal value – franchise fee (₹)' %></label><input type="number" step="any" name="deal_value" id="cDeal" value="<%= lead.deal_value ?? '' %>" placeholder="Enter when deal closes"></div>
+        <div class="field"><label>Commission %</label><input type="number" step="any" name="commission_pct" id="cPct" value="<%= lead.commission_pct ?? (rate && rate.rate_type === 'percent' ? rate.rate : '') %>"><small style="color:var(--muted)" id="cRateHint"><%= rate ? (rate.custom ? 'Partner special rate: ' : 'Default rate: ') + (rate.rate_type === 'fixed' ? '₹' + rate.rate + ' fixed' : rate.rate + '% ' + (rate.base_label || '')) : '' %></small></div>
+        <% } %>
+        <div class="field"><label><%= isRef ? 'Commission amount (₹)' : 'Commission / success fee (₹)' %></label><input type="number" step="any" name="commission_amount" id="cAmt" value="<%= lead.commission_amount || 0 %>"><% if (isRef) { %><small style="color:var(--muted)">Auto = deal value × commission %. You can override.</small><% } %></div>
+        <div class="field"><label>Commission status</label><select name="commission_status" id="cStatus"><% [['na','Not applicable'],['pending','Pending'],['approved','Approved (to pay)'],['paid','Paid']].forEach(([v,l]) => { %><option value="<%= v %>" <%= lead.commission_status===v?'selected':'' %>><%= l %></option><% }) %></select></div>
+        <div class="field cPaidF"><label>Paid on</label><input type="date" name="paid_at" value="<%= lead.paid_at ? String(lead.paid_at).slice(0,10) : '' %>"></div>
+        <div class="field cPaidF"><label>Payout reference (UTR / UPI ref)</label><input name="payout_ref" value="<%= lead.payout_ref || '' %>"></div>
+        <% if (partner) { %><div class="note" style="font-size:.82rem">🏦 <b><%= partner.name %></b> payout: <%= partner.upi_id ? 'UPI ' + partner.upi_id : '' %><%= partner.account_number ? ' · A/c ' + partner.account_number + ' ' + (partner.ifsc || '') : '' %><%= !partner.upi_id && !partner.account_number ? 'no payout details yet' : '' %> · <a href="/admin/r/partners/<%= partner.id %>" style="text-decoration:underline">profile</a></div><% } %>
+      </div>
+      <script>
+      (function(){ var box=document.getElementById('commBox'); if(!box) return; var rates=JSON.parse(box.dataset.rates||'{}'), def=JSON.parse(box.dataset.default||'null');
+        var P=document.getElementById('cPartner'), D=document.getElementById('cDeal'), R=document.getElementById('cPct'), A=document.getElementById('cAmt'), S=document.getElementById('cStatus'), hint=document.getElementById('cRateHint');
+        function calc(){ if(!D||!R) return; var d=parseFloat(D.value), r=parseFloat(R.value); if(d>0 && r>=0) A.value=Math.round(d*r/100); }
+        function paid(){ document.querySelectorAll('.cPaidF').forEach(function(f){ f.style.display = S.value==='paid' ? '' : 'none'; }); }
+        if(P) P.addEventListener('change', function(){ var x=rates[P.value]||def; if(x && x.t==='percent'){ R.value=x.r; if(hint) hint.textContent='Rate for selected partner: '+x.r+'%'; calc(); } else if(x && x.t==='fixed'){ A.value=x.r; if(hint) hint.textContent='Fixed ₹'+x.r; } });
+        D&&D.addEventListener('input', calc); R&&R.addEventListener('input', calc); S.addEventListener('change', paid); paid();
+      })();
+      </script>
       <div class="field"><label>Add note</label><textarea name="note" placeholder="Call summary, next steps…"></textarea></div>
       <button class="btn btn-p" style="width:100%;justify-content:center">Save</button>
     </form>

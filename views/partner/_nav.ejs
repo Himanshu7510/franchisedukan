@@ -1,0 +1,14 @@
+<section class="pp-head">
+  <div class="container pp-head-in">
+    <div class="pp-hello">
+      <span class="pp-avatar"><%= (partner.name || 'P').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() %></span>
+      <div><small>Commission Partner</small><b>Hi, <%= partner.name %></b></div>
+    </div>
+    <nav class="pp-nav" aria-label="Partner menu">
+      <a href="/partner" class="<%= active === 'dash' ? 'on' : '' %>">📊 Dashboard</a>
+      <a href="/partner#new-referral">➕ New Referral</a>
+      <a href="/partner/profile" class="<%= active === 'profile' ? 'on' : '' %>">🏦 Profile &amp; Payout</a>
+      <a href="/partner/logout">⏻ Logout</a>
+    </nav>
+  </div>
+</section>

@@ -1,0 +1,135 @@
+<%- include('../partials/header') %>
+<%- include('_nav', { active: 'dash' }) %>
+<%
+  const typeName = t => (cats.find(c => c.slug === t) || {}).name || H.LEAD_TYPES[t] || t;
+  const typeIcon = t => (cats.find(c => c.slug === t) || {}).icon || '•';
+  const baseName = t => t === 'property_referral' ? 'Monthly rent' : 'Franchise fee';
+  const stageCls = st => st === 'converted' ? 'ok' : st === 'lost' ? 'bad' : st === 'new' ? 'new' : 'mid';
+  const conv = stats.total ? Math.round(stats.converted / stats.total * 100) : 0;
+  const maxM = Math.max(1, ...months.map(m => m.paid + m.approved));
+  const qs = o => { const q = new URLSearchParams(Object.fromEntries(Object.entries({ type, payout: pay, ...o }).filter(([, v]) => v))); const x = q.toString(); return '/partner' + (x ? '?' + x : '') + '#referrals'; };
+%>
+<section class="section pp-body">
+  <div class="container">
+    <% if (msg) { %><div class="pp-alert ok" role="status">✅ Referral submitted! You can track its progress and commission below.</div><% } %>
+    <% if (query.err) { %><div class="pp-alert err" role="alert">Please enter the client's name and a valid mobile number.</div><% } %>
+
+    <!-- KPIs -->
+    <div class="pp-kpis">
+      <div class="pp-kpi k-paid"><small>Total earned (paid)</small><b><%= H.inr(stats.paid) %></b><span>Credited to your account</span></div>
+      <div class="pp-kpi k-appr"><small>Approved · to be paid</small><b><%= H.inr(stats.approved) %></b><span>Payout in next cycle</span></div>
+      <div class="pp-kpi k-pend"><small>Pending commission</small><b><%= H.inr(stats.pending) %></b><span>Deals in progress</span></div>
+      <div class="pp-kpi k-ref"><small>Total referrals</small><b><%= stats.total %></b><span><%= stats.converted %> closed · <%= conv %>% conversion</span></div>
+    </div>
+
+    <!-- Commission categories -->
+    <div class="pp-sec-h"><h2>Commission Categories</h2><p class="muted">Your commission rate for each type of referral.</p></div>
+    <div class="pp-cats">
+      <% C.CATEGORY_TYPES.forEach(t => { const r = rates[t]; if (!r || !r.active) return; const st = stats.byType[t]; %>
+      <div class="pp-cat <%= t === 'property_referral' ? 'alt' : '' %>">
+        <div class="pp-cat-top">
+          <span class="pp-cat-ic"><%= r.icon %></span>
+          <div><h3><%= r.name %></h3><small><%= r.description %></small></div>
+        </div>
+        <div class="pp-rate">
+          <div><small>Your commission</small><b><%= r.rate_type === 'fixed' ? H.inr(r.rate) : r.rate + '%' %></b><span><%= r.rate_type === 'fixed' ? 'fixed per closed deal' : r.base_label %></span></div>
+          <% if (r.custom) { %><em>Special rate for you</em><% } %>
+        </div>
+        <% if (r.rate_type !== 'fixed') { const ex = t === 'property_referral' ? 50000 : 300000; %>
+        <p class="pp-example">Example: <%= baseName(t).toLowerCase() %> <%= H.inr(ex) %> × <%= r.rate %>% = <b><%= H.inr(C.calcAmount('percent', r.rate, ex)) %></b></p>
+        <% } %>
+        <div class="pp-cat-stats"><div><b><%= st.count %></b><small>Referrals</small></div><div><b><%= st.converted %></b><small>Closed</small></div><div><b><%= H.money(st.earned) %></b><small>Earned</small></div></div>
+        <a href="#new-referral" class="btn <%= t === 'property_referral' ? 'btn-navy' : 'btn-gold' %> btn-block" data-pick-tab="<%= t === 'property_referral' ? 'rf-prop' : 'rf-inv' %>"><%= t === 'property_referral' ? '🏬 Refer a Property' : '👤 Refer an Investor' %></a>
+      </div>
+      <% }) %>
+    </div>
+
+    <!-- Earnings chart -->
+    <div class="pp-card pp-chart-card">
+      <div class="pp-card-h"><h3>Earnings – last 6 months</h3><div class="pp-legend"><span class="lg-paid">Paid</span><span class="lg-appr">Approved</span></div></div>
+      <div class="pp-chart" role="img" aria-label="Monthly commission earnings for the last 6 months">
+        <% months.forEach(m => { const tot = m.paid + m.approved; %>
+        <div class="pp-bar"><span class="pp-bar-v"><%= tot ? H.money(tot) : '' %></span><div class="pp-bar-col"><i class="b-appr" style="height:<%= (m.approved / maxM * 100).toFixed(1) %>%"></i><i class="b-paid" style="height:<%= (m.paid / maxM * 100).toFixed(1) %>%"></i></div><small><%= m.label %></small></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Referrals list -->
+    <div class="pp-card" id="referrals">
+      <div class="pp-card-h"><h3>My Referrals &amp; Commission</h3></div>
+      <div class="pp-filters">
+        <div class="pp-chips">
+          <a href="<%= qs({ type: '' }) %>" class="<%= !type ? 'on' : '' %>">All</a>
+          <% C.CATEGORY_TYPES.forEach(t => { %><a href="<%= qs({ type: t }) %>" class="<%= type === t ? 'on' : '' %>"><%= typeIcon(t) %> <%= typeName(t) %></a><% }) %>
+        </div>
+        <div class="pp-chips sm">
+          <a href="<%= qs({ payout: '' }) %>" class="<%= !pay ? 'on' : '' %>">Any payout</a>
+          <% [['pending', 'Pending'], ['approved', 'Approved'], ['paid', 'Paid']].forEach(([v, l]) => { %><a href="<%= qs({ payout: v }) %>" class="<%= pay === v ? 'on' : '' %>"><%= l %></a><% }) %>
+        </div>
+      </div>
+      <% if (!rows.length) { %>
+      <div class="pp-empty"><div>📭</div><b>No referrals yet</b><p>Refer an investor or a property below — it will appear here with its commission.</p></div>
+      <% } else { %>
+      <div class="pp-table-wrap">
+      <table class="pp-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Category</th><th>Location</th><th>Progress</th><th>Deal value</th><th>Commission %</th><th>Commission</th><th>Payout</th></tr></thead>
+        <tbody>
+        <% rows.forEach(r => { const rt = rates[r.type]; const pct = r.commission_pct !== null && r.commission_pct !== undefined ? r.commission_pct : (rt && rt.rate_type === 'percent' ? rt.rate : null); const fixed = rt && rt.rate_type === 'fixed'; %>
+          <tr>
+            <td data-l="Date"><%= String(r.created_at).slice(0, 10).split('-').reverse().join('/') %></td>
+            <td data-l="Client" class="pp-client"><b><%= r.name %></b><small><%= C.maskPhone(r.phone) %><%= r.brand_name ? ' · ' + r.brand_name : '' %></small></td>
+            <td data-l="Category"><span class="pp-type <%= r.type === 'property_referral' ? 'alt' : '' %>"><%= typeIcon(r.type) %> <%= typeName(r.type) %></span></td>
+            <td data-l="Location"><%= [r.city, r.state].filter(Boolean).join(', ') || '—' %></td>
+            <td data-l="Progress"><span class="pp-stage s-<%= stageCls(r.status) %>"><%= C.STAGES[r.status] || r.status %></span></td>
+            <td data-l="<%= baseName(r.type) %>"><% if (r.deal_value) { %><%= H.inr(r.deal_value) %><% } else { %><span class="muted">After deal</span><% } %></td>
+            <td data-l="Commission %"><b><%= fixed ? 'Fixed' : pct !== null ? pct + '%' : '—' %></b></td>
+            <td data-l="Commission" class="pp-amt"><% if (r.commission_amount > 0) { %><b><%= H.inr(r.commission_amount) %></b><% } else if (r.status === 'lost') { %><span class="muted">—</span><% } else { %><span class="muted">On deal close</span><% } %></td>
+            <td data-l="Payout"><span class="pp-pay p-<%= r.commission_status %>"><%= C.PAYOUT[r.commission_status] || r.commission_status %></span><% if (r.commission_status === 'paid' && (r.paid_at || r.payout_ref)) { %><small class="pp-paid-on"><%= r.paid_at ? String(r.paid_at).slice(0, 10).split('-').reverse().join('/') : '' %><%= r.payout_ref ? ' · Ref ' + r.payout_ref : '' %></small><% } %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+      </div>
+      <% } %>
+      <p class="pp-foot-note">Commission = deal value × your commission %. Amounts are confirmed by our team once the deal closes, then marked Approved and paid to your UPI / bank account. <a href="/partner/profile">Update payout details →</a></p>
+    </div>
+
+    <!-- New referral -->
+    <div class="pp-card" id="new-referral">
+      <div class="pp-card-h"><h3>➕ Submit a New Referral</h3></div>
+      <div class="pp-tabs" data-tabs="rf">
+        <button type="button" class="on" data-tab="rf-inv">👤 Refer Investor<small><%= rates.investor_referral ? (rates.investor_referral.rate_type === 'fixed' ? H.inr(rates.investor_referral.rate) : rates.investor_referral.rate + '% ' + rates.investor_referral.base_label) : '' %></small></button>
+        <button type="button" data-tab="rf-prop">🏬 Refer Property on Lease<small><%= rates.property_referral ? (rates.property_referral.rate_type === 'fixed' ? H.inr(rates.property_referral.rate) : rates.property_referral.rate + '% ' + rates.property_referral.base_label) : '' %></small></button>
+      </div>
+      <form class="tab-pane on" data-group="rf" id="rf-inv" method="post" action="/partner/refer">
+        <input type="hidden" name="type" value="investor_referral">
+        <div class="form-grid">
+          <div class="field"><label>Investor name <i>*</i></label><input name="name" required maxlength="120"></div>
+          <div class="field"><label>Investor mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}" inputmode="tel"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% states.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required maxlength="60"></div>
+          <div class="field"><label>Budget</label><select name="investment"><option value="">Select</option><% H.INVESTMENT_RANGES.forEach(r => { %><option><%= r.label %></option><% }) %></select></div>
+          <div class="field"><label>Interested brand</label><select name="brand_id"><option value="">Any / not sure</option><% brands.forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %></select></div>
+          <div class="field full"><label>Notes</label><textarea name="message" rows="2" placeholder="e.g. Wants a food franchise near the bus stand"></textarea></div>
+        </div>
+        <button class="btn btn-gold btn-block" style="margin-top:12px">Submit Investor Referral</button>
+      </form>
+      <form class="tab-pane" data-group="rf" id="rf-prop" method="post" action="/partner/refer">
+        <input type="hidden" name="type" value="property_referral">
+        <div class="form-grid">
+          <div class="field"><label>Owner name <i>*</i></label><input name="name" required maxlength="120"></div>
+          <div class="field"><label>Owner mobile <i>*</i></label><input name="phone" type="tel" required pattern="[0-9+\s]{10,15}" inputmode="tel"></div>
+          <div class="field"><label>Property type</label><select name="property_type"><option>Shop</option><option>Showroom</option><option>Kiosk</option><option>Commercial Space</option><option>Food Court</option><option>Office</option><option>Warehouse</option></select></div>
+          <div class="field"><label>Area (sqft)</label><input name="area_sqft" type="number" min="0" inputmode="numeric"></div>
+          <div class="field"><label>State <i>*</i></label><select name="state" required><option value="">Select</option><% states.forEach(st => { %><option><%= st %></option><% }) %></select></div>
+          <div class="field"><label>City <i>*</i></label><input name="city" required maxlength="60"></div>
+          <div class="field"><label>Locality / landmark</label><input name="locality"></div>
+          <div class="field"><label>Expected rent (₹/month)</label><input name="rent" type="number" min="0" inputmode="numeric"></div>
+          <div class="field full"><label>Notes</label><textarea name="message" rows="2" placeholder="e.g. Ground floor, main road, 20 ft frontage"></textarea></div>
+        </div>
+        <button class="btn btn-navy btn-block" style="margin-top:12px">Submit Property Referral</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

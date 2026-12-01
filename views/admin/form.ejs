@@ -4,6 +4,19 @@
   <% if (item.id && r.view && item.slug) { %><a href="<%= r.view(item) %>" target="_blank" class="btn">View on website ↗</a><% } %>
   <% if (typeof extra !== 'undefined' && extra) { %><span class="btn" style="cursor:default">📥 <%= extra.leads %> leads</span><span class="btn" style="cursor:default">⭐ <%= extra.reviews.avg || '–' %> (<%= extra.reviews.n %> reviews)</span><a class="btn" href="/admin/leads?brand=<%= item.id %>">See brand leads</a><a class="btn" href="/admin/r/reviews?brand_id=<%= item.id %>">Moderate reviews</a><% } %>
 </div>
+<% if (typeof partnerExtra !== 'undefined' && partnerExtra) { const ps = partnerExtra.stats; const wa = 'https://wa.me/' + String(item.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1') + '?text=' + encodeURIComponent('Hi ' + item.name + ', your FranchiseDukan Commission Partner dashboard is ready.\n\nLogin: ' + partnerExtra.loginUrl + '\nMobile: ' + item.phone + '\nPassword: (shared separately)\n\nTrack your referrals, commission % and payouts there.'); %>
+<div class="grid g4" style="margin-bottom:16px;max-width:980px">
+  <div class="card kpi"><small>Referrals</small><b><%= ps.total %></b><span><%= ps.converted %> closed</span></div>
+  <div class="card kpi"><small>Pending</small><b><%= H.money(ps.pending) %></b></div>
+  <div class="card kpi"><small>Approved (to pay)</small><b><%= H.money(ps.approved) %></b></div>
+  <div class="card kpi"><small>Paid</small><b><%= H.money(ps.paid) %></b></div>
+</div>
+<div class="card" style="margin-bottom:16px;max-width:980px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <div style="flex:1;min-width:240px"><b>Partner login:</b> <a href="<%= partnerExtra.loginUrl %>" target="_blank" style="text-decoration:underline"><%= partnerExtra.loginUrl %></a><br><small style="color:var(--muted)">Last login: <%= partnerExtra.last || 'never' %> · Access: <%= item.active ? '✅ enabled' : '⛔ disabled' %></small></div>
+  <a class="btn" href="<%= wa %>" target="_blank" rel="noopener">📲 Send login on WhatsApp</a>
+  <a class="btn" href="/admin/commissions?partner=<%= item.id %>">💰 View commissions</a>
+</div>
+<% } %>
 <form class="card" method="post" action="/admin/r/<%= resKey %>/<%= item.id || 'new' %>" enctype="multipart/form-data" style="max-width:980px">
   <% const groups = {}; r.fields.forEach(f => { (groups[f.group || 'Details'] = groups[f.group || 'Details'] || []).push(f); }); %>
   <% Object.entries(groups).forEach(([gname, fields]) => { %>
