@@ -4,7 +4,7 @@
   const initials = (b.name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const gp = H.growthPct(b.growth_data);
 %>
-<article class="bcard">
+<article class="bcard" data-brand-id="<%= b.id %>">
   <a href="/franchise/<%= b.slug %>" class="bcover" style="background:linear-gradient(135deg,<%= pal[0] %>,<%= pal[1] %>)">
     <% if (b.cover) { %><img class="cov" src="<%= b.cover %>" alt="<%= b.name %> franchise" loading="lazy"><% } else { %><span class="mono"><%= initials %></span><span class="cat-ico"><%- H.icon(b.cat_icon) %></span><% } %>
     <div class="badges">
@@ -28,6 +28,7 @@
       <div class="srate"><div class="lbl"><span>Success rate</span><b><%= b.success_rate || 0 %>%</b></div><div class="bar"><i style="--w:<%= b.success_rate || 0 %>%"></i></div></div>
       <div class="growth-mini"><%- H.spark(b.growth_data, 80, 28) %><small>Growth</small><b><%= gp !== null ? '+' + gp + '%/yr' : '—' %></b></div>
     </div>
+    <label class="cmp-check"><input type="checkbox" data-compare="<%= b.id %>" data-name="<%= b.name %>"><span>+ Compare</span></label>
     <div class="bactions">
       <a href="/franchise/<%= b.slug %>" class="btn btn-outline btn-sm">Details</a>
       <button class="btn btn-gold btn-sm" data-enquire data-type="brand_enquiry" data-brand="<%= b.id %>" data-title="Enquire: <%= b.name %>">Enquire</button>

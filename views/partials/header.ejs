@@ -42,6 +42,7 @@
             <h6>Franchise Business Categories</h6>
             <% navCategories.forEach(c => { %><a href="/franchises?category=<%= c.slug %>"><span class="mi"><%- H.icon(c.icon, 18) %></span> <span><b><%= c.name %></b></span></a><% }) %>
             <a href="/franchises" class="mega-all">View all brands →</a>
+            <a href="/compare" class="mega-all">⚖️ Compare brands →</a>
           </div>
         </div>
       </li>
@@ -56,6 +57,7 @@
         <ul class="dropdown">
           <li><a href="/invest">💼 <span><b>Invest in a Brand</b><br><small>Get a shortlist for your budget</small></span></a></li>
           <li><a href="/find-investor">🔍 <span><b>Find Investor</b><br><small>For brands & businesses</small></span></a></li>
+          <li><a href="/compare">⚖️ <span><b>Compare Brands</b><br><small>Side-by-side comparison</small></span></a></li>
           <li><a href="/franchise-loan">🏦 <span><b>Franchise Loan</b><br><small>Up to ₹50 Lakhs</small></span></a></li>
         </ul>
       </li>

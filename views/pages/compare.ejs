@@ -1,0 +1,139 @@
+<%- include('../partials/header') %>
+<%
+  const L = n => n === null || n === undefined || n === '' ? null : Number(n);
+  const has = (b, t) => String(b.opportunity_types || '').includes(t);
+  // [label, value-for-display, numeric value for "best" (or null), best rule: 'max' | 'min' | null]
+  const groups = [
+    ['💰 Investment & Fees', [
+      ['Total investment', b => H.lakhs(b.investment_min) + ' – ' + H.lakhs(b.investment_max), b => L(b.investment_min), 'min'],
+      ['Franchise fee', b => b.franchise_fee ? H.lakhs(b.franchise_fee) : '—', b => L(b.franchise_fee), 'min'],
+      ['Royalty', b => b.royalty || '—', null, null],
+      ['Payback period', b => b.roi_months ? b.roi_months + ' months' : '—', b => L(b.roi_months), 'min'],
+      ['Area required', b => (b.area_min || '—') + (b.area_max ? '–' + b.area_max : '') + ' sqft', b => L(b.area_min), 'min'],
+      ['Loan available', b => b.loan_available ? '✅ Yes' : '—', null, null],
+    ]],
+    ['⭐ Trust & Performance', [
+      ['Rating', b => b.rating ? b.rating.toFixed(1) + ' ★ (' + b.review_count + ')' : 'New', b => L(b.rating), 'max'],
+      ['Success rate', b => (b.success_rate || 0) + '%', b => L(b.success_rate), 'max'],
+      ['Annual growth (outlets)', b => { const g = H.growthPct(b.growth_data); return g !== null ? '+' + g + '% / yr' : '—'; }, b => H.growthPct(b.growth_data), 'max'],
+      ['Revenue growth', b => b.revenue_growth ? b.revenue_growth + '% YoY' : '—', b => L(b.revenue_growth), 'max'],
+      ['Total outlets', b => b.outlets || 0, b => L(b.outlets), 'max'],
+      ['Cities present', b => b.cities || 0, b => L(b.cities), 'max'],
+      ['Established', b => b.established || '—', b => b.established ? -Number(b.established) : null, 'max'],
+      ['Verified brand', b => b.verified ? '✅ Verified' : '—', null, null],
+    ]],
+    ['🧩 Business Model', [
+      ['Category', b => b.category || '—', null, null],
+      ['Franchise model', b => b.model || '—', null, null],
+      ['Revenue share terms', b => b.revenue_share || '—', null, null],
+      ['Unit franchise', b => '✅', null, null],
+      ['Master franchise', b => has(b, 'Master Franchise') ? '✅ ' + (b.master_fee ? H.lakhs(b.master_fee) : 'Available') : '—', null, null],
+      ['Distributorship', b => has(b, 'Distributorship') ? '✅ ' + (b.distributor_investment ? H.lakhs(b.distributor_investment) : 'Available') + (b.distributor_margin ? ' · ' + b.distributor_margin : '') : '—', null, null],
+      ['Expanding in', b => b.states_served || '—', null, null],
+      ['Support provided', b => b.support || '—', null, null],
+    ]],
+  ];
+  const bestIdx = (fnNum, rule) => {
+    if (!fnNum || !rule || brands.length < 2) return [];
+    const vals = brands.map(fnNum);
+    const nums = vals.filter(v => v !== null && !isNaN(v));
+    if (nums.length < 2) return [];
+    const target = rule === 'max' ? Math.max(...nums) : Math.min(...nums);
+    if (nums.every(v => v === target)) return [];
+    return vals.map((v, i) => v === target ? i : -1).filter(i => i >= 0);
+  };
+  // overall score: count of "best" wins
+  const wins = brands.map(() => 0);
+  groups.forEach(([, rows]) => rows.forEach(([, , n, r]) => bestIdx(n, r).forEach(i => wins[i]++)));
+  const topWins = Math.max(0, ...wins);
+  const palettes = [['#0F2B56','#1d4a8d'],['#D4961A','#f2b53a'],['#0E7C66','#16a085'],['#7C3AED','#a78bfa'],['#B91C1C','#ef4444'],['#0369A1','#38bdf8'],['#9D174D','#ec4899'],['#4D7C0F','#84cc16']];
+  const ini = n => (n || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+%>
+<section class="page-hero">
+  <div class="hero-grid-bg"></div><div class="orb o1"></div>
+  <div class="container hero-anim">
+    <div class="crumbs"><a href="/">Home</a> / <a href="/franchises">Franchises</a> / Compare</div>
+    <span class="badge gold" style="margin-bottom:14px">⚖️ Free comparison tool</span>
+    <h1>Compare Franchise <span class="text-gold">Brands</span></h1>
+    <p>Put up to 4 brands side by side — investment, fees, royalty, payback, ratings, success rate, growth, models and support. The best value in each row is highlighted.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:44px">
+  <div class="container">
+    <form class="cmp-picker" method="get" action="/compare" id="cmpPicker">
+      <% for (let k = 0; k < 4; k++) { const sel = brands[k] ? brands[k].id : ''; %>
+      <div class="field"><label for="cmp<%= k %>">Brand <%= k + 1 %></label>
+        <select id="cmp<%= k %>" data-cmp-slot>
+          <option value="">+ Add brand</option>
+          <% let lastCat = null; options.forEach(o => { if (o.category !== lastCat) { if (lastCat !== null) { %></optgroup><% } lastCat = o.category; %><optgroup label="<%= o.category || 'Other' %>"><% } %><option value="<%= o.id %>" <%= sel === o.id ? 'selected' : '' %>><%= o.name %></option><% }); if (lastCat !== null) { %></optgroup><% } %>
+        </select>
+      </div>
+      <% } %>
+      <input type="hidden" name="ids" id="cmpIds" value="<%= brands.map(b => b.id).join(',') %>">
+      <button class="btn btn-gold">Compare Now ⚖️</button>
+    </form>
+
+    <% if (brands.length < 2) { %>
+    <div class="empty" style="margin-top:30px">
+      <div style="font-size:3rem">⚖️</div>
+      <h3>Select at least 2 brands to compare</h3>
+      <p>Pick brands above, or tap <b>“+ Compare”</b> on any brand card while browsing franchises.</p>
+      <a href="/franchises" class="btn btn-navy" style="margin-top:16px">Browse Franchises</a>
+    </div>
+    <% } else { %>
+
+    <div class="cmp-wrap" style="--cols:<%= brands.length %>">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th class="cmp-corner"><span>Comparing <%= brands.length %> brands</span><a href="/compare" class="cmp-reset">Clear all</a></th>
+            <% brands.forEach((b, i) => { const pal = palettes[b.id % palettes.length]; %>
+            <th class="cmp-brand">
+              <a href="/compare?ids=<%= brands.filter(x => x.id !== b.id).map(x => x.id).join(',') %>" class="cmp-x" aria-label="Remove <%= b.name %>">×</a>
+              <% if (wins[i] === topWins && topWins > 0 && wins.filter(w => w === topWins).length === 1) { %><span class="cmp-crown">🏆 Best overall</span><% } %>
+              <a href="/franchise/<%= b.slug %>" class="cmp-logo" style="background:linear-gradient(135deg,<%= pal[0] %>,<%= pal[1] %>)"><% if (b.logo) { %><img src="<%= b.logo %>" alt="<%= b.name %> logo"><% } else { %><span><%= ini(b.name) %></span><% } %></a>
+              <a href="/franchise/<%= b.slug %>" class="cmp-name"><%= b.name %></a>
+              <small><%= b.category %></small>
+              <div class="cmp-score"><b><%= wins[i] %></b> best-in-row</div>
+              <button class="btn btn-gold btn-sm" data-enquire data-type="brand_enquiry" data-brand="<%= b.id %>" data-title="Enquire: <%= b.name %>">Enquire</button>
+            </th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% groups.forEach(([gname, rows]) => { %>
+          <tr class="cmp-group"><th colspan="<%= brands.length + 1 %>"><%= gname %></th></tr>
+          <% rows.forEach(([label, show, num, rule]) => { const best = bestIdx(num, rule); %>
+          <tr>
+            <th scope="row"><%= label %><% if (rule) { %><small><%= label === 'Established' ? 'older = more experience' : rule === 'max' ? 'higher is better' : 'lower is better' %></small><% } %></th>
+            <% brands.forEach((b, i) => { %><td class="<%= best.includes(i) ? 'best' : '' %>"><%= show(b) %><% if (best.includes(i)) { %><span class="best-tag">Best</span><% } %></td><% }) %>
+          </tr>
+          <% }) %>
+          <% if (gname.startsWith('⭐')) { %>
+          <tr><th scope="row">Success rate</th><% brands.forEach(b => { %><td><div class="bar in"><i style="--w:<%= b.success_rate || 0 %>%"></i></div></td><% }) %></tr>
+          <tr><th scope="row">Growth trend</th><% brands.forEach(b => { %><td class="in"><%- H.spark(b.growth_data, 120, 34) || '—' %></td><% }) %></tr>
+          <% } %>
+          <% }) %>
+          <tr class="cmp-actions"><th scope="row">Next step</th><% brands.forEach(b => { %><td><a href="/franchise/<%= b.slug %>" class="btn btn-outline btn-sm">View details</a><% if (b.loan_available) { %><button class="btn btn-sm" style="margin-top:6px" data-enquire data-type="loan" data-brand="<%= b.id %>" data-title="Loan for <%= b.name %>">Check loan</button><% } %></td><% }) %></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:.8rem;margin-top:10px;text-align:center">Data is provided by the brands and verified by our team where marked. “Best” is highlighted only where numbers can be compared directly. Always do your own due diligence.</p>
+
+    <div class="cmp-cta">
+      <div><h3>Can't decide? Talk to an expert</h3><p>We'll explain the differences, check the numbers with each brand and help you choose — free.</p></div>
+      <form action="/lead" method="post" data-ajax class="cmp-cta-form">
+        <input type="hidden" name="type" value="expert">
+        <input type="hidden" name="compared_brands" value="<%= brands.map(b => b.name).join(' vs ') %>">
+        <input name="name" placeholder="Your name" required aria-label="Your name">
+        <input name="phone" type="tel" placeholder="Mobile number" required pattern="[0-9+\s]{10,15}" aria-label="Mobile number">
+        <input name="city" placeholder="City" aria-label="City">
+        <%- include('../partials/track') %>
+        <button class="btn btn-gold">Get Free Advice</button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

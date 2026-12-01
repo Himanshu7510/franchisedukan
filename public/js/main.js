@@ -174,6 +174,51 @@
     go(0);
   });
 
+  // ---------- Compare brands ----------
+  const CMP_MAX = 4;
+  let cmp = [];
+  try { cmp = JSON.parse(localStorage.getItem('fd_cmp') || '[]'); } catch (e) {}
+  const tray = $('#cmpTray');
+  const saveCmp = () => { try { localStorage.setItem('fd_cmp', JSON.stringify(cmp)); } catch (e) {} renderCmp(); };
+  function renderCmp() {
+    $$('[data-compare]').forEach(c => { const on = cmp.some(x => x.id == c.dataset.compare); c.checked = on; const w = c.closest('.cmp-check'); if (w) { w.classList.toggle('on', on); const sp = w.querySelector('span'); if (!sp.dataset.off) sp.dataset.off = sp.textContent; sp.textContent = on ? '✓ Added to compare' : sp.dataset.off; } });
+    if (!tray) return;
+    const onCmpPage = location.pathname === '/compare';
+    tray.classList.toggle('show', cmp.length > 0 && !onCmpPage);
+    document.body.classList.toggle('has-cmp', cmp.length > 0 && !onCmpPage);
+    $('#cmpChips').innerHTML = cmp.map(x => `<span class="cmp-chip">${x.name.replace(/[<>&]/g, '')}<button type="button" data-cmp-remove="${x.id}" aria-label="Remove">×</button></span>`).join('') + (cmp.length < 2 ? '<span class="cmp-hint">Add 1 more brand</span>' : '');
+    const go = $('#cmpGo'); go.href = '/compare?ids=' + cmp.map(x => x.id).join(','); go.classList.toggle('disabled', cmp.length < 2);
+  }
+  function toast(msg) { let t = $('#fdToast'); if (!t) { t = document.createElement('div'); t.id = 'fdToast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+  document.addEventListener('change', e => {
+    const c = e.target.closest('[data-compare]'); if (!c) return;
+    const id = Number(c.dataset.compare);
+    if (c.checked) {
+      if (cmp.length >= CMP_MAX) { c.checked = false; toast('You can compare up to 4 brands. Remove one first.'); return; }
+      if (!cmp.some(x => x.id === id)) cmp.push({ id, name: c.dataset.name });
+      track('add_to_compare', { brand_id: id });
+    } else cmp = cmp.filter(x => x.id !== id);
+    saveCmp();
+  });
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-cmp-remove]'); if (r) { cmp = cmp.filter(x => x.id != r.dataset.cmpRemove); saveCmp(); }
+    if (e.target.closest('#cmpClear')) { cmp = []; saveCmp(); }
+    const g = e.target.closest('#cmpGo.disabled'); if (g) { e.preventDefault(); toast('Select at least 2 brands to compare.'); }
+  });
+  // Compare page: picker builds the ids; keep the tray list in sync with what is shown
+  const picker = $('#cmpPicker');
+  if (picker) {
+    picker.addEventListener('submit', e => {
+      const ids = [...new Set($$('[data-cmp-slot]', picker).map(s => s.value).filter(Boolean))];
+      $('#cmpIds', picker).value = ids.join(',');
+      if (ids.length < 2) { e.preventDefault(); toast('Select at least 2 brands to compare.'); }
+    });
+    $$('[data-cmp-slot]', picker).forEach(s => s.addEventListener('change', () => { if ($$('[data-cmp-slot]', picker).filter(x => x.value).length >= 2) picker.requestSubmit(); }));
+    const shown = $$('[data-cmp-slot]', picker).filter(s => s.value).map(s => ({ id: Number(s.value), name: s.options[s.selectedIndex].text }));
+    if (shown.length) { cmp = shown; saveCmp(); }
+  }
+  renderCmp();
+
   // ---------- Analytics events ----------
   function track(name, data) {
     try { window.gtag && gtag('event', name, data); } catch (e) {}

@@ -114,6 +114,16 @@ router.post('/franchise/:id/review', spamGuard, (req, res) => {
   res.redirect('/franchise/' + brand.slug + '#reviews');
 });
 
+// ---------- COMPARE BRANDS ----------
+router.get('/compare', (req, res) => {
+  const ids = String(req.query.ids || '').split(',').map(Number).filter(Boolean).slice(0, 4);
+  const found = ids.length ? all(`${BRAND_SQL} WHERE b.status='approved' AND b.id IN (${ids.map(() => '?').join(',')})`, ...ids) : [];
+  const brands = ids.map(id => found.find(b => b.id === id)).filter(Boolean);
+  const options = all(`SELECT b.id, b.name, c.name category FROM brands b LEFT JOIN categories c ON c.id=b.category_id WHERE b.status='approved' ORDER BY c.name, b.name`);
+  const title = brands.length > 1 ? brands.map(b => b.name).join(' vs ') + ' – Franchise Comparison' : 'Compare Franchise Brands Side by Side';
+  res.render('pages/compare', { brands, options, meta: meta(title + ' | ' + res.locals.s.site_name, 'Compare franchise brands on investment, fees, royalty, ROI, ratings, success rate, growth and support — side by side, free.', { noindex: brands.length > 0 }) });
+});
+
 // ---------- LIST YOUR BRAND ----------
 router.get('/list-your-brand', (req, res) => {
   const faqs = all("SELECT * FROM faqs WHERE active=1 AND page IN ('home','brand') ORDER BY sort LIMIT 4");
@@ -260,7 +270,7 @@ router.get('/robots.txt', (req, res) => {
 });
 router.get('/sitemap.xml', (req, res) => {
   const base = (res.locals.s.site_url || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const urls = ['/', '/brand-consulting', '/franchises', '/master-franchise', '/distributorship', '/find-investor', '/invest', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
+  const urls = ['/', '/compare', '/brand-consulting', '/franchises', '/master-franchise', '/distributorship', '/find-investor', '/invest', '/list-your-brand', '/franchise-loan', '/resell-franchise', '/property-on-lease', '/earn-commission', '/blog', '/about', '/contact'].map(u => ({ u, p: u === '/' ? '1.0' : '0.8' }));
   all("SELECT slug FROM categories WHERE active=1").forEach(r => urls.push({ u: '/franchises?category=' + r.slug, p: '0.7' }));
   all("SELECT slug, created_at FROM brands WHERE status='approved'").forEach(r => urls.push({ u: '/franchise/' + r.slug, p: '0.9', d: r.created_at }));
   all("SELECT slug FROM properties WHERE status='approved'").forEach(r => urls.push({ u: '/property/' + r.slug, p: '0.6' }));

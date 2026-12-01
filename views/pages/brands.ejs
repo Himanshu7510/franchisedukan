@@ -23,7 +23,7 @@
     </form>
     <div>
       <div class="toolbar">
-        <b><%= brands.length %> brands found</b>
+        <b><%= brands.length %> brands found · <a href="/compare" style="color:var(--gold);text-decoration:underline">⚖️ Compare brands</a></b>
         <select onchange="const f=document.getElementById('filterForm');f.sort.value=this.value;f.submit()" aria-label="Sort">
           <% [['','Recommended'],['rating','Highest rated'],['success','Highest success rate'],['outlets','Most outlets'],['low','Investment: Low to High'],['high','Investment: High to Low'],['new','Newest']].forEach(([v,l]) => { %><option value="<%= v %>" <%= (query.sort||'')===v?'selected':'' %>><%= l %></option><% }) %>
         </select>

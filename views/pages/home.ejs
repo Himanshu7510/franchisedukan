@@ -195,6 +195,21 @@ const svc = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" 
 </section>
 
 
+<!-- COMPARE CTA -->
+<section class="section tight">
+  <div class="container">
+    <div class="cmp-promo reveal">
+      <div class="cmp-promo-art" aria-hidden="true"><span>A</span><i>VS</i><span>B</span></div>
+      <div>
+        <span class="eyebrow">New · Free tool</span>
+        <h2>Compare Brands Side By Side</h2>
+        <p class="muted">Investment, franchise fee, royalty, payback, ratings, success rate, growth and support — see up to 4 brands together and spot the best value instantly.</p>
+        <div class="hero-cta" style="margin-top:18px"><a href="/compare<%= featured.length > 1 ? '?ids=' + featured.slice(0, 3).map(b => b.id).join(',') : '' %>" class="btn btn-navy">Try Compare Tool ⚖️</a><a href="/franchises" class="btn btn-outline">Pick brands</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BETTER OFFER -->
 <section class="section tight">
   <div class="container">
