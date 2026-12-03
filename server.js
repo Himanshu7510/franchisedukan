@@ -63,7 +63,7 @@ app.get(['/en', '/en/*splat'], (req, res) => res.redirect(301, req.path.replace(
 // Let Vercel's CDN cache public pages briefly (never admin pages, never pages with a personal message)
 app.use((req, res, next) => {
   if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/admin') && !req.path.startsWith('/partner') && !req.path.startsWith('/thank-you') && !res.locals.flash && !req.session.admin) {
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600');
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
   } else res.set('Cache-Control', 'private, no-store');
   next();
 });
